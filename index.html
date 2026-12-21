@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="내 앱">
 <meta name="theme-color" content="#000000">
-<link rel="apple-touch-icon" href="icon.png?v=1.1">
+<link rel="apple-touch-icon" href="icon.png?v=1.2">
 <title>내 앱</title>
 <style>
 :root{--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#8e8e93;--line:#2c2c2e;--accent:#0a84ff}
@@ -19,6 +19,7 @@ padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bott
 header{display:flex;align-items:center;justify-content:space-between;margin:8px 4px 14px}
 h1{font-size:30px;font-weight:700}
 .hbtn{background:none;border:none;color:var(--accent);font-size:17px;font-weight:500;padding:6px}
+#updBtn{position:relative}#dot{display:none;position:absolute;top:4px;right:-2px;width:8px;height:8px;border-radius:50%;background:#ff3b30}#dot.on{display:block}
 .search{width:100%;padding:10px 14px;border-radius:12px;border:none;background:var(--card);color:var(--text);font-size:16px;margin-bottom:18px;outline:none}
 h2{font-size:13px;color:var(--sub);font-weight:600;margin:0 6px 10px;letter-spacing:.3px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 10px;margin-bottom:26px}
@@ -53,12 +54,12 @@ body.edit .hidden-box.has{display:block}
 </style>
 </head>
 <body>
-<header><h1>내 앱</h1><button class="hbtn" id="editBtn">편집</button></header>
+<header><h1>내 앱</h1><div><button class="hbtn" id="updBtn">업데이트<span id="dot"></span></button><button class="hbtn" id="editBtn">편집</button></div></header>
 <input class="search" id="q" type="search" placeholder="🔍 검색">
 <div id="list"></div>
 <div class="empty" id="empty">검색 결과 없음</div>
 <div class="hidden-box" id="hiddenBox"></div>
-<div class="ver">v1.1</div>
+<div class="ver">v1.2</div>
 
 <div class="modal" id="modal"><div class="sheet">
 <h3 id="mTitle">앱 추가</h3>
@@ -71,6 +72,7 @@ body.edit .hidden-box.has{display:block}
 </div></div>
 
 <script>
+const VER='1.2';
 const B='https://ksm3228.github.io/';
 const CATS=['진료','생활·재정','교회·모임','기타'];
 const DEF=[
@@ -166,6 +168,10 @@ document.getElementById('save').onclick=()=>{
  sv('hub_custom',custom);document.getElementById('modal').classList.remove('on');render();
 };
 render();
+function reloadFresh(){location.replace(location.pathname+'?t='+Date.now())}
+document.getElementById('updBtn').onclick=reloadFresh;
+fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
+ const m=t.match(/const VER='([\d.]+)'/);if(m&&m[1]!==VER)document.getElementById('dot').classList.add('on')}).catch(()=>{});
 </script>
 </body>
 </html>
