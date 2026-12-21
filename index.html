@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="내 앱">
 <meta name="theme-color" content="#000000">
-<link rel="apple-touch-icon" href="icon.png?v=1.3">
+<link rel="apple-touch-icon" href="icon.png?v=1.4">
 <title>내 앱</title>
 <style>
 :root{--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#8e8e93;--line:#2c2c2e;--accent:#0a84ff}
@@ -59,7 +59,7 @@ body.edit .hidden-box.has{display:block}
 <div id="list"></div>
 <div class="empty" id="empty">검색 결과 없음</div>
 <div class="hidden-box" id="hiddenBox"></div>
-<div class="ver">v1.3</div>
+<div class="ver">v1.4</div>
 
 <div class="modal" id="modal"><div class="sheet">
 <h3 id="mTitle">앱 추가</h3>
@@ -73,7 +73,7 @@ body.edit .hidden-box.has{display:block}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
 <script>
-const VER='1.3';
+const VER='1.4';
 const B='https://ksm3228.github.io/';
 const CATS=['진료','생활·재정','교회·모임','기타'];
 const DEF=[
@@ -181,8 +181,18 @@ document.getElementById('save').onclick=()=>{
 render();
 function reloadFresh(){location.replace(location.pathname+'?t='+Date.now())}
 document.getElementById('updBtn').onclick=reloadFresh;
-fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
- const m=t.match(/const VER='([\d.]+)'/);if(m&&m[1]!==VER)document.getElementById('dot').classList.add('on')}).catch(()=>{});
+function checkUpd(){
+ fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
+  const m=t.match(/const VER='([\d.]+)'/);if(!m||m[1]===VER)return;
+  let tried=null;try{tried=sessionStorage.getItem('hub_tried')}catch(e){}
+  if(tried===m[1]){document.getElementById('dot').classList.add('on');return}
+  try{sessionStorage.setItem('hub_tried',m[1])}catch(e){}
+  if(!edit&&!document.getElementById('modal').classList.contains('on'))reloadFresh();
+  else document.getElementById('dot').classList.add('on');
+ }).catch(()=>{});
+}
+checkUpd();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});
 </script>
 </body>
 </html>
