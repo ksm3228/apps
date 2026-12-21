@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="내 앱">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icon.png?v=1.0">
+<title>내 앱</title>
+<style>
+:root{--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#8e8e93;--line:#2c2c2e;--accent:#0a84ff}
+@media (prefers-color-scheme:light){:root{--bg:#f2f2f7;--card:#fff;--text:#000;--sub:#6e6e73;--line:#e5e5ea}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px);-webkit-user-select:none;user-select:none}
+header{display:flex;align-items:center;justify-content:space-between;margin:8px 4px 14px}
+h1{font-size:30px;font-weight:700}
+.hbtn{background:none;border:none;color:var(--accent);font-size:17px;font-weight:500;padding:6px}
+.search{width:100%;padding:10px 14px;border-radius:12px;border:none;background:var(--card);color:var(--text);font-size:16px;margin-bottom:18px;outline:none}
+h2{font-size:13px;color:var(--sub);font-weight:600;margin:0 6px 10px;letter-spacing:.3px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 10px;margin-bottom:26px}
+.app{position:relative;display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--text)}
+.ic{width:62px;height:62px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:30px;
+box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .12s}
+.app:active .ic{transform:scale(.9)}
+.nm{font-size:11.5px;margin-top:6px;text-align:center;line-height:1.25;max-width:76px;word-break:keep-all}
+.del{position:absolute;top:-6px;left:2px;width:22px;height:22px;border-radius:50%;background:#8e8e93;color:#fff;
+font-size:14px;font-weight:700;display:none;align-items:center;justify-content:center;border:none}
+body.edit .del{display:flex}
+body.edit .ic{animation:wig .25s infinite alternate}
+@keyframes wig{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.add{display:none}
+body.edit .add{display:flex}
+.add .ic{background:var(--card);color:var(--sub);border:2px dashed var(--line);box-shadow:none}
+.hidden-box{display:none;background:var(--card);border-radius:12px;padding:6px 0;margin-bottom:24px}
+body.edit .hidden-box.has{display:block}
+.hrow{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);font-size:15px}
+.hrow:last-child{border-bottom:none}
+.hrow button{background:none;border:none;color:var(--accent);font-size:15px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:9}
+.modal.on{display:flex}
+.sheet{background:var(--card);width:100%;border-radius:16px 16px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet h3{font-size:17px;margin-bottom:14px;text-align:center}
+.sheet input,.sheet select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px;margin-bottom:10px}
+.row{display:flex;gap:10px;margin-top:6px}
+.row button{flex:1;padding:13px;border-radius:12px;border:none;font-size:16px;font-weight:600}
+.ok{background:var(--accent);color:#fff}.cc{background:var(--line);color:var(--text)}
+.ver{text-align:center;color:var(--sub);font-size:11px;margin-top:10px}
+.empty{color:var(--sub);text-align:center;padding:30px 0;font-size:14px;display:none}
+</style>
+</head>
+<body>
+<header><h1>내 앱</h1><button class="hbtn" id="editBtn">편집</button></header>
+<input class="search" id="q" type="search" placeholder="🔍 검색">
+<div id="list"></div>
+<div class="empty" id="empty">검색 결과 없음</div>
+<div class="hidden-box" id="hiddenBox"></div>
+<div class="ver">v1.0</div>
+
+<div class="modal" id="modal"><div class="sheet">
+<h3>앱 추가</h3>
+<input id="fName" placeholder="이름 (예: 학회 자료)">
+<input id="fUrl" placeholder="주소 (https://...)" inputmode="url" autocapitalize="off">
+<input id="fEmoji" placeholder="아이콘 이모지 (예: 📌)" maxlength="4">
+<select id="fCat"></select>
+<div class="row"><button class="cc" id="cancel">취소</button><button class="ok" id="save">추가</button></div>
+</div></div>
+
+<script>
+const B='https://ksm3228.github.io/';
+const CATS=['진료','생활·재정','교회·모임','기타'];
+const DEF=[
+ {id:'ward-app',n:'병동 환자',e:'🏥',c:'#0a84ff',k:'진료'},
+ {id:'referral',n:'타과의뢰',e:'📨',c:'#5e5ce6',k:'진료'},
+ {id:'weightreduction',n:'비만·골다공증',e:'⚖️',c:'#30b0c7',k:'진료'},
+ {id:'telehealth',n:'비대면 진료',e:'📱',c:'#34c759',k:'진료'},
+ {id:'budget',n:'가계부',e:'💰',c:'#ff9f0a',k:'생활·재정'},
+ {id:'refund',n:'연말정산',e:'🧾',c:'#ff6482',k:'생활·재정'},
+ {id:'mortgage',n:'주택자금',e:'🏠',c:'#bf5af2',k:'생활·재정'},
+ {id:'car_care',n:'차계부',e:'🚗',c:'#64d2ff',k:'생활·재정'},
+ {id:'Exercise_weight',n:'운동·체중',e:'🏃',c:'#30d158',k:'생활·재정'},
+ {id:'migraine_med',n:'약 복용',e:'💊',c:'#ff453a',k:'생활·재정'},
+ {id:'committee',n:'위원회 자료실',e:'📁',c:'#ac8e68',k:'교회·모임'},
+ {id:'committe-budget',n:'회계 장부',e:'📒',c:'#ffd60a',k:'교회·모임'},
+ {id:'mom_school',n:'어머니학교',e:'👩‍👧',c:'#ff375f',k:'교회·모임'},
+ {id:'NCS',n:'콘티',e:'🎵',c:'#5856d6',k:'교회·모임'},
+ {id:'Danang_travel',n:'여행 플래너',e:'✈️',c:'#32ade6',k:'기타'},
+ {id:'PDF-to-PPTX',n:'PDF→PPTX',e:'📄',c:'#ff9500',k:'기타'},
+ {id:'meeting_image',n:'모임 이미지',e:'🖼️',c:'#8e8e93',k:'기타'},
+ {id:'Parkjongho_concert',n:'박종호 콘서트',e:'🎤',c:'#af52de',k:'기타'},
+ {id:'AI_bot_Apetite',n:'AI 봇',e:'🤖',c:'#636366',k:'기타'}
+];
+const COLORS=['#0a84ff','#30d158','#ff9f0a','#ff453a','#bf5af2','#64d2ff','#ff375f','#5e5ce6'];
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let hidden=ld('hub_hidden',[]), custom=ld('hub_custom',[]), edit=false;
+const all=()=>[...DEF.map(a=>({...a,u:B+a.id+'/'})),...custom];
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+function render(){
+ const q=document.getElementById('q').value.trim().toLowerCase();
+ const apps=all();let html='',cnt=0;
+ CATS.forEach(cat=>{
+  const items=apps.filter(a=>a.k===cat&&!hidden.includes(a.id)&&(!q||a.n.toLowerCase().includes(q)||a.id.toLowerCase().includes(q)));
+  if(!items.length&&!(edit&&!q))return;
+  cnt+=items.length;
+  html+=`<h2>${cat}</h2><div class="grid">`+items.map(a=>`<a class="app" href="${esc(a.u)}" data-id="${esc(a.id)}">
+   <button class="del" data-del="${esc(a.id)}">−</button>
+   <div class="ic" style="background:${a.c}">${esc(a.e)}</div><div class="nm">${esc(a.n)}</div></a>`).join('')+
+   `<div class="app add" data-cat="${cat}"><div class="ic">＋</div><div class="nm">추가</div></div></div>`;
+ });
+ document.getElementById('list').innerHTML=html;
+ document.getElementById('empty').style.display=(q&&!cnt)?'block':'none';
+ const hb=document.getElementById('hiddenBox'),hs=apps.filter(a=>hidden.includes(a.id));
+ hb.className='hidden-box'+(hs.length?' has':'');
+ hb.innerHTML='<h2 style="margin:8px 14px">숨긴 앱</h2>'+hs.map(a=>`<div class="hrow"><span>${esc(a.e)} ${esc(a.n)}</span><button data-show="${esc(a.id)}">다시 표시</button></div>`).join('');
+}
+
+document.getElementById('list').addEventListener('click',e=>{
+ const d=e.target.closest('[data-del]');
+ if(d){e.preventDefault();const id=d.dataset.del;
+  if(id.startsWith('c_')){if(confirm('이 앱을 삭제할까요?')){custom=custom.filter(a=>a.id!==id);sv('hub_custom',custom)}}
+  else{hidden.push(id);sv('hub_hidden',hidden)}
+  render();return}
+ const ad=e.target.closest('.add');
+ if(ad){openModal(ad.dataset.cat);return}
+ if(edit&&e.target.closest('.app'))e.preventDefault();
+});
+document.getElementById('hiddenBox').addEventListener('click',e=>{
+ const b=e.target.closest('[data-show]');if(!b)return;
+ hidden=hidden.filter(x=>x!==b.dataset.show);sv('hub_hidden',hidden);render();
+});
+document.getElementById('editBtn').onclick=()=>{
+ edit=!edit;document.body.classList.toggle('edit',edit);
+ document.getElementById('editBtn').textContent=edit?'완료':'편집';render();
+};
+document.getElementById('q').oninput=render;
+
+const fCat=document.getElementById('fCat');
+fCat.innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+function openModal(cat){fCat.value=cat||'기타';['fName','fUrl','fEmoji'].forEach(i=>document.getElementById(i).value='');document.getElementById('modal').classList.add('on')}
+document.getElementById('cancel').onclick=()=>document.getElementById('modal').classList.remove('on');
+document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.target.classList.remove('on')};
+document.getElementById('save').onclick=()=>{
+ const n=document.getElementById('fName').value.trim();let u=document.getElementById('fUrl').value.trim();
+ if(!n||!u){alert('이름과 주소를 입력하세요');return}
+ if(!/^https?:\/\//i.test(u))u='https://'+u;
+ custom.push({id:'c_'+Date.now(),n,u,e:document.getElementById('fEmoji').value.trim()||'🔗',c:COLORS[custom.length%COLORS.length],k:fCat.value});
+ sv('hub_custom',custom);document.getElementById('modal').classList.remove('on');render();
+};
+render();
+</script>
+</body>
+</html>
