@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="내 앱">
 <meta name="theme-color" content="#000000">
-<link rel="apple-touch-icon" href="icon.png?v=1.8">
+<link rel="apple-touch-icon" href="icon.png?v=1.9">
 <title>내 앱</title>
 <style>
 :root{--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#8e8e93;--line:#2c2c2e;--accent:#0a84ff}
@@ -74,29 +74,25 @@ body.edit .hidden-box.has{display:block}
 
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script>
-const VER='1.8';
+const VER='1.9';
 const B='https://ksm3228.github.io/';
 const CATS=['진료','생활·재정','교회·모임','기타'];
 const DEF=[
  {id:'ward-app',i:'hospital',n:'병동 환자',e:'🏥',c:'#0a84ff',k:'진료'},
- {id:'referral',i:'send',n:'타과의뢰',e:'📨',c:'#5e5ce6',k:'진료'},
+ {id:'referral',i:'send',n:'타과의뢰/진료의뢰지',e:'📨',c:'#5e5ce6',k:'진료'},
  {id:'weightreduction',i:'scale',n:'비만·골다공증',e:'⚖️',c:'#30b0c7',k:'진료'},
  {id:'telehealth',i:'video',n:'비대면 진료',e:'📱',c:'#34c759',k:'진료'},
- {id:'budget',i:'wallet',n:'가계부',e:'💰',c:'#ff9f0a',k:'생활·재정'},
+ {id:'budget',i:'wallet',n:'가계부/메모앱',e:'💰',c:'#ff9f0a',k:'생활·재정'},
  {id:'refund',i:'receipt',n:'연말정산',e:'🧾',c:'#ff6482',k:'생활·재정'},
  {id:'mortgage',i:'house',n:'주택자금',e:'🏠',c:'#bf5af2',k:'생활·재정'},
  {id:'car_care',i:'car',n:'차계부',e:'🚗',c:'#64d2ff',k:'생활·재정'},
  {id:'Exercise_weight',i:'activity',n:'운동·체중',e:'🏃',c:'#30d158',k:'생활·재정'},
  {id:'migraine_med',i:'pill',n:'약 복용',e:'💊',c:'#ff453a',k:'생활·재정'},
+ {id:'NCS',i:'music',n:'콘티',e:'🎵',c:'#5856d6',k:'교회·모임'},
  {id:'committee',i:'folder-open',n:'위원회 자료실',e:'📁',c:'#ac8e68',k:'교회·모임'},
  {id:'committe-budget',i:'book-open',n:'회계 장부',e:'📒',c:'#ffd60a',k:'교회·모임'},
  {id:'mom_school',i:'heart-handshake',n:'어머니학교',e:'👩‍👧',c:'#ff375f',k:'교회·모임'},
- {id:'NCS',i:'music',n:'콘티',e:'🎵',c:'#5856d6',k:'교회·모임'},
- {id:'Danang_travel',i:'plane',n:'여행 플래너',e:'✈️',c:'#32ade6',k:'기타'},
- {id:'PDF-to-PPTX',i:'file-text',n:'PDF→PPTX',e:'📄',c:'#ff9500',k:'기타'},
- {id:'meeting_image',i:'image',n:'모임 이미지',e:'🖼️',c:'#8e8e93',k:'기타'},
- {id:'Parkjongho_concert',i:'mic',n:'박종호 콘서트',e:'🎤',c:'#af52de',k:'기타'},
- {id:'AI_bot_Apetite',i:'bot',n:'AI 봇',e:'🤖',c:'#636366',k:'기타'}
+ {id:'Danang_travel',i:'plane',n:'여행 플래너',e:'✈️',c:'#32ade6',k:'기타'}
 ];
 const COLORS=['#0a84ff','#30d158','#ff9f0a','#ff453a','#bf5af2','#64d2ff','#ff375f','#5e5ce6'];
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
