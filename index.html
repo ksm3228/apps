@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="내 앱">
 <meta name="theme-color" content="#000000">
-<link rel="apple-touch-icon" href="icon.png?v=1.5">
+<link rel="apple-touch-icon" href="icon.png?v=1.6">
 <title>내 앱</title>
 <style>
 :root{--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#8e8e93;--line:#2c2c2e;--accent:#0a84ff}
@@ -23,7 +23,7 @@ h1{font-size:30px;font-weight:700}
 .search{width:100%;padding:10px 14px;border-radius:12px;border:none;background:var(--card);color:var(--text);font-size:16px;margin-bottom:18px;outline:none}
 h2{font-size:13px;color:var(--sub);font-weight:600;margin:0 6px 10px;letter-spacing:.3px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 10px;margin-bottom:26px}
-.app{position:relative;display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--text)}
+.app{-webkit-touch-callout:none;position:relative;display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--text)}
 .ic{width:62px;height:62px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:30px;
 box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .12s}
 .app:active .ic{transform:scale(.9)}
@@ -62,6 +62,7 @@ body.edit .hidden-box.has{display:block}
 
 <div class="modal" id="modal"><div class="sheet">
 <h3 id="mTitle">앱 추가</h3>
+<div class="row" id="mvRow" style="margin:0 0 12px"><button class="cc" id="mvL">◀ 앞으로</button><button class="cc" id="mvR">뒤로 ▶</button></div>
 <input id="fName" placeholder="이름 (예: 학회 자료)">
 <input id="fUrl" placeholder="주소 (https://...)" inputmode="url" autocapitalize="off">
 <input id="fEmoji" placeholder="아이콘 이모지 (예: 📌)" maxlength="4">
@@ -70,9 +71,8 @@ body.edit .hidden-box.has{display:block}
 <button class="cc" id="reset" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:none;font-size:15px;display:none">원래대로</button>
 </div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
 <script>
-const VER='1.5';
+const VER='1.6';
 const B='https://ksm3228.github.io/';
 const CATS=['진료','생활·재정','교회·모임','기타'];
 const DEF=[
@@ -125,7 +125,6 @@ function render(){
    `<div class="app add" data-cat="${cat}"><div class="ic">＋</div><div class="nm">추가</div></div></div>`;
  });
  document.getElementById('list').innerHTML=html;
- if(edit&&!q&&window.Sortable)document.querySelectorAll('.grid').forEach(g=>Sortable.create(g,{group:'apps',animation:150,delay:250,delayOnTouchOnly:true,draggable:'.app:not(.add)',filter:'.del',preventOnFilter:false,ghostClass:'sg',onEnd:saveOrder}));
  document.getElementById('empty').style.display=(q&&!cnt)?'block':'none';
  const hb=document.getElementById('hiddenBox'),hs=apps.filter(a=>hidden.includes(a.id));
  hb.className='hidden-box'+(hs.length?' has':'');
@@ -156,11 +155,18 @@ document.getElementById('q').oninput=render;
 const fCat=document.getElementById('fCat');
 fCat.innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
 const $=i=>document.getElementById(i);
-function openModal(cat){editing=null;$('mTitle').textContent='앱 추가';$('save').textContent='추가';$('reset').style.display='none';$('fUrl').style.display='';
+function openModal(cat){editing=null;$('mvRow').style.display='none';$('mTitle').textContent='앱 추가';$('save').textContent='추가';$('reset').style.display='none';$('fUrl').style.display='';
  fCat.value=cat||'기타';['fName','fUrl','fEmoji'].forEach(i=>$(i).value='');$('modal').classList.add('on')}
-function openEdit(id){const a=all().find(x=>x.id===id);if(!a)return;editing=id;const isC=id.startsWith('c_');
+function openEdit(id){const a=all().find(x=>x.id===id);if(!a)return;editing=id;$('mvRow').style.display='flex';const isC=id.startsWith('c_');
  $('mTitle').textContent='앱 수정';$('save').textContent='저장';$('fName').value=a.n;$('fEmoji').value=a.e;$('fUrl').value=a.u;
  $('fUrl').style.display=isC?'':'none';fCat.value=a.k;$('reset').style.display=(!isC&&ov[id])?'block':'none';$('modal').classList.add('on')}
+function move(dir){const apps=all(),a=apps.find(x=>x.id===editing);if(!a)return;
+ const srt=l=>l.slice().sort((x,y)=>key(x,apps)-key(y,apps));
+ const list=srt(apps.filter(x=>x.k===a.k&&!hidden.includes(x.id)));const i=list.findIndex(x=>x.id===editing),j=i+dir;
+ if(j<0||j>=list.length)return;const full=srt(apps).map(x=>x.id);
+ const p=full.indexOf(list[i].id),q=full.indexOf(list[j].id);[full[p],full[q]]=[full[q],full[p]];
+ order=full;sv('hub_order',order);render()}
+$('mvL').onclick=()=>move(-1);$('mvR').onclick=()=>move(1);
 $('reset').onclick=()=>{delete ov[editing];sv('hub_ov',ov);$('modal').classList.remove('on');render()};
 document.getElementById('cancel').onclick=()=>document.getElementById('modal').classList.remove('on');
 document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.target.classList.remove('on')};
