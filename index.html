@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="내 앱">
 <meta name="theme-color" content="#000000">
-<link rel="apple-touch-icon" href="icon.png?v=1.6">
+<link rel="apple-touch-icon" href="icon.png?v=1.7">
 <title>내 앱</title>
 <style>
 :root{--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#8e8e93;--line:#2c2c2e;--accent:#0a84ff}
@@ -24,7 +24,7 @@ h1{font-size:30px;font-weight:700}
 h2{font-size:13px;color:var(--sub);font-weight:600;margin:0 6px 10px;letter-spacing:.3px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 10px;margin-bottom:26px}
 .app{-webkit-touch-callout:none;position:relative;display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--text)}
-.ic{width:62px;height:62px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:30px;
+.ic{width:62px;height:62px;border-radius:16px;color:#fff;background-image:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%,rgba(0,0,0,.18));display:flex;align-items:center;justify-content:center;font-size:30px;
 box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .12s}
 .app:active .ic{transform:scale(.9)}
 .nm{font-size:11.5px;margin-top:6px;text-align:center;line-height:1.25;max-width:76px;word-break:keep-all}
@@ -35,7 +35,8 @@ body.edit .ic{animation:wig .25s infinite alternate}
 @keyframes wig{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
 .sg{opacity:.3}.add{display:none}
 body.edit .add{display:flex}
-.add .ic{background:var(--card);color:var(--sub);border:2px dashed var(--line);box-shadow:none}
+.ic svg{width:31px;height:31px;stroke-width:2}
+.add .ic{background-image:none;background:var(--card);color:var(--sub);border:2px dashed var(--line);box-shadow:none}
 .hidden-box{display:none;background:var(--card);border-radius:12px;padding:6px 0;margin-bottom:24px}
 body.edit .hidden-box.has{display:block}
 .hrow{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);font-size:15px}
@@ -71,30 +72,31 @@ body.edit .hidden-box.has{display:block}
 <button class="cc" id="reset" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:none;font-size:15px;display:none">원래대로</button>
 </div></div>
 
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script>
-const VER='1.6';
+const VER='1.7';
 const B='https://ksm3228.github.io/';
 const CATS=['진료','생활·재정','교회·모임','기타'];
 const DEF=[
- {id:'ward-app',n:'병동 환자',e:'🏥',c:'#0a84ff',k:'진료'},
- {id:'referral',n:'타과의뢰',e:'📨',c:'#5e5ce6',k:'진료'},
- {id:'weightreduction',n:'비만·골다공증',e:'⚖️',c:'#30b0c7',k:'진료'},
- {id:'telehealth',n:'비대면 진료',e:'📱',c:'#34c759',k:'진료'},
- {id:'budget',n:'가계부',e:'💰',c:'#ff9f0a',k:'생활·재정'},
- {id:'refund',n:'연말정산',e:'🧾',c:'#ff6482',k:'생활·재정'},
- {id:'mortgage',n:'주택자금',e:'🏠',c:'#bf5af2',k:'생활·재정'},
- {id:'car_care',n:'차계부',e:'🚗',c:'#64d2ff',k:'생활·재정'},
- {id:'Exercise_weight',n:'운동·체중',e:'🏃',c:'#30d158',k:'생활·재정'},
- {id:'migraine_med',n:'약 복용',e:'💊',c:'#ff453a',k:'생활·재정'},
- {id:'committee',n:'위원회 자료실',e:'📁',c:'#ac8e68',k:'교회·모임'},
- {id:'committe-budget',n:'회계 장부',e:'📒',c:'#ffd60a',k:'교회·모임'},
- {id:'mom_school',n:'어머니학교',e:'👩‍👧',c:'#ff375f',k:'교회·모임'},
- {id:'NCS',n:'콘티',e:'🎵',c:'#5856d6',k:'교회·모임'},
- {id:'Danang_travel',n:'여행 플래너',e:'✈️',c:'#32ade6',k:'기타'},
- {id:'PDF-to-PPTX',n:'PDF→PPTX',e:'📄',c:'#ff9500',k:'기타'},
- {id:'meeting_image',n:'모임 이미지',e:'🖼️',c:'#8e8e93',k:'기타'},
- {id:'Parkjongho_concert',n:'박종호 콘서트',e:'🎤',c:'#af52de',k:'기타'},
- {id:'AI_bot_Apetite',n:'AI 봇',e:'🤖',c:'#636366',k:'기타'}
+ {id:'ward-app',i:'hospital',n:'병동 환자',e:'🏥',c:'#0a84ff',k:'진료'},
+ {id:'referral',i:'send',n:'타과의뢰',e:'📨',c:'#5e5ce6',k:'진료'},
+ {id:'weightreduction',i:'scale',n:'비만·골다공증',e:'⚖️',c:'#30b0c7',k:'진료'},
+ {id:'telehealth',i:'video',n:'비대면 진료',e:'📱',c:'#34c759',k:'진료'},
+ {id:'budget',i:'wallet',n:'가계부',e:'💰',c:'#ff9f0a',k:'생활·재정'},
+ {id:'refund',i:'receipt',n:'연말정산',e:'🧾',c:'#ff6482',k:'생활·재정'},
+ {id:'mortgage',i:'house',n:'주택자금',e:'🏠',c:'#bf5af2',k:'생활·재정'},
+ {id:'car_care',i:'car',n:'차계부',e:'🚗',c:'#64d2ff',k:'생활·재정'},
+ {id:'Exercise_weight',i:'activity',n:'운동·체중',e:'🏃',c:'#30d158',k:'생활·재정'},
+ {id:'migraine_med',i:'pill',n:'약 복용',e:'💊',c:'#ff453a',k:'생활·재정'},
+ {id:'committee',i:'folder-open',n:'위원회 자료실',e:'📁',c:'#ac8e68',k:'교회·모임'},
+ {id:'committe-budget',i:'book-open',n:'회계 장부',e:'📒',c:'#ffd60a',k:'교회·모임'},
+ {id:'mom_school',i:'heart-handshake',n:'어머니학교',e:'👩‍👧',c:'#ff375f',k:'교회·모임'},
+ {id:'NCS',i:'music',n:'콘티',e:'🎵',c:'#5856d6',k:'교회·모임'},
+ {id:'Danang_travel',i:'plane',n:'여행 플래너',e:'✈️',c:'#32ade6',k:'기타'},
+ {id:'PDF-to-PPTX',i:'file-text',n:'PDF→PPTX',e:'📄',c:'#ff9500',k:'기타'},
+ {id:'meeting_image',i:'image',n:'모임 이미지',e:'🖼️',c:'#8e8e93',k:'기타'},
+ {id:'Parkjongho_concert',i:'mic',n:'박종호 콘서트',e:'🎤',c:'#af52de',k:'기타'},
+ {id:'AI_bot_Apetite',i:'bot',n:'AI 봇',e:'🤖',c:'#636366',k:'기타'}
 ];
 const COLORS=['#0a84ff','#30d158','#ff9f0a','#ff453a','#bf5af2','#64d2ff','#ff375f','#5e5ce6'];
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -104,14 +106,7 @@ const all=()=>[...DEF.map(a=>({...a,u:B+a.id+'/',...(ov[a.id]||{})})),...custom]
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
 function key(a,apps){const i=order.indexOf(a.id);return i>=0?i:1000+apps.indexOf(a)}
-function saveOrder(){
- document.querySelectorAll('.grid').forEach(g=>{const cat=g.dataset.cat;
-  g.querySelectorAll('.app:not(.add)').forEach(t=>{const id=t.dataset.id,a=all().find(x=>x.id===id);if(!a||a.k===cat)return;
-   if(id.startsWith('c_')){custom.find(x=>x.id===id).k=cat;sv('hub_custom',custom)}
-   else{ov[id]={n:a.n,e:a.e,...(ov[id]||{}),k:cat};sv('hub_ov',ov)}})});
- const ids=[...document.querySelectorAll('.grid .app:not(.add)')].map(t=>t.dataset.id);
- order=[...ids,...order.filter(x=>!ids.includes(x))];sv('hub_order',order);render();
-}
+function icon(a){return(a.i&&!(ov[a.id]&&ov[a.id].e)&&window.lucide)?`<i data-lucide="${a.i}"></i>`:esc(a.e)}
 function render(){
  const q=document.getElementById('q').value.trim().toLowerCase();
  const apps=all();let html='',cnt=0;
@@ -121,10 +116,11 @@ function render(){
   cnt+=items.length;
   html+=`<h2>${cat}</h2><div class="grid" data-cat="${cat}">`+items.map(a=>`<a class="app" href="${esc(a.u)}" data-id="${esc(a.id)}">
    <button class="del" data-del="${esc(a.id)}">−</button>
-   <div class="ic" style="background:${a.c}">${esc(a.e)}</div><div class="nm">${esc(a.n)}</div></a>`).join('')+
+   <div class="ic" style="background-color:${a.c}">${icon(a)}</div><div class="nm">${esc(a.n)}</div></a>`).join('')+
    `<div class="app add" data-cat="${cat}"><div class="ic">＋</div><div class="nm">추가</div></div></div>`;
  });
  document.getElementById('list').innerHTML=html;
+ if(window.lucide)try{lucide.createIcons()}catch(e){}
  document.getElementById('empty').style.display=(q&&!cnt)?'block':'none';
  const hb=document.getElementById('hiddenBox'),hs=apps.filter(a=>hidden.includes(a.id));
  hb.className='hidden-box'+(hs.length?' has':'');
@@ -155,10 +151,10 @@ document.getElementById('q').oninput=render;
 const fCat=document.getElementById('fCat');
 fCat.innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
 const $=i=>document.getElementById(i);
-function openModal(cat){editing=null;$('mvRow').style.display='none';$('mTitle').textContent='앱 추가';$('save').textContent='추가';$('reset').style.display='none';$('fUrl').style.display='';
+function openModal(cat){editing=null;$('fEmoji').placeholder='아이콘 이모지 (예: 📌)';$('mvRow').style.display='none';$('mTitle').textContent='앱 추가';$('save').textContent='추가';$('reset').style.display='none';$('fUrl').style.display='';
  fCat.value=cat||'기타';['fName','fUrl','fEmoji'].forEach(i=>$(i).value='');$('modal').classList.add('on')}
 function openEdit(id){const a=all().find(x=>x.id===id);if(!a)return;editing=id;$('mvRow').style.display='flex';const isC=id.startsWith('c_');
- $('mTitle').textContent='앱 수정';$('save').textContent='저장';$('fName').value=a.n;$('fEmoji').value=a.e;$('fUrl').value=a.u;
+ $('mTitle').textContent='앱 수정';$('save').textContent='저장';$('fName').value=a.n;$('fEmoji').value=isC?a.e:((ov[id]&&ov[id].e)||'');$('fEmoji').placeholder=isC?'아이콘 이모지 (예: 📌)':'이모지 (비우면 기본 아이콘)';$('fUrl').value=a.u;
  $('fUrl').style.display=isC?'':'none';fCat.value=a.k;$('reset').style.display=(!isC&&ov[id])?'block':'none';$('modal').classList.add('on')}
 function move(dir){const apps=all(),a=apps.find(x=>x.id===editing);if(!a)return;
  const srt=l=>l.slice().sort((x,y)=>key(x,apps)-key(y,apps));
@@ -172,10 +168,10 @@ document.getElementById('cancel').onclick=()=>document.getElementById('modal').c
 document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.target.classList.remove('on')};
 document.getElementById('save').onclick=()=>{
  if(editing){const n=$('fName').value.trim();if(!n){alert('이름을 입력하세요');return}
-  const e=$('fEmoji').value.trim()||'🔗',k=fCat.value;
+  const ei=$('fEmoji').value.trim(),e=ei||'🔗',k=fCat.value;
   if(editing.startsWith('c_')){let u=$('fUrl').value.trim();if(!u){alert('주소를 입력하세요');return}if(!/^https?:\/\//i.test(u))u='https://'+u;
    const c=custom.find(x=>x.id===editing);Object.assign(c,{n,e,k,u});sv('hub_custom',custom)}
-  else{ov[editing]={n,e,k};sv('hub_ov',ov)}
+  else{ov[editing]=ei?{n,e:ei,k}:{n,k};sv('hub_ov',ov)}
   $('modal').classList.remove('on');render();return}
  const n=document.getElementById('fName').value.trim();let u=document.getElementById('fUrl').value.trim();
  if(!n||!u){alert('이름과 주소를 입력하세요');return}
