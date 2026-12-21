@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="내 앱">
 <meta name="theme-color" content="#000000">
-<link rel="apple-touch-icon" href="icon.png?v=1.2">
+<link rel="apple-touch-icon" href="icon.png?v=1.3">
 <title>내 앱</title>
 <style>
 :root{--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#8e8e93;--line:#2c2c2e;--accent:#0a84ff}
@@ -33,7 +33,7 @@ font-size:14px;font-weight:700;display:none;align-items:center;justify-content:c
 body.edit .del{display:flex}
 body.edit .ic{animation:wig .25s infinite alternate}
 @keyframes wig{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
-.add{display:none}
+.sg{opacity:.3}.add{display:none}
 body.edit .add{display:flex}
 .add .ic{background:var(--card);color:var(--sub);border:2px dashed var(--line);box-shadow:none}
 .hidden-box{display:none;background:var(--card);border-radius:12px;padding:6px 0;margin-bottom:24px}
@@ -59,7 +59,7 @@ body.edit .hidden-box.has{display:block}
 <div id="list"></div>
 <div class="empty" id="empty">검색 결과 없음</div>
 <div class="hidden-box" id="hiddenBox"></div>
-<div class="ver">v1.2</div>
+<div class="ver">v1.3</div>
 
 <div class="modal" id="modal"><div class="sheet">
 <h3 id="mTitle">앱 추가</h3>
@@ -71,8 +71,9 @@ body.edit .hidden-box.has{display:block}
 <button class="cc" id="reset" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:none;font-size:15px;display:none">원래대로</button>
 </div></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
 <script>
-const VER='1.2';
+const VER='1.3';
 const B='https://ksm3228.github.io/';
 const CATS=['진료','생활·재정','교회·모임','기타'];
 const DEF=[
@@ -99,23 +100,33 @@ const DEF=[
 const COLORS=['#0a84ff','#30d158','#ff9f0a','#ff453a','#bf5af2','#64d2ff','#ff375f','#5e5ce6'];
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let hidden=ld('hub_hidden',[]), custom=ld('hub_custom',[]), ov=ld('hub_ov',{}), edit=false, editing=null;
+let hidden=ld('hub_hidden',[]), custom=ld('hub_custom',[]), ov=ld('hub_ov',{}), order=ld('hub_order',[]), edit=false, editing=null;
 const all=()=>[...DEF.map(a=>({...a,u:B+a.id+'/',...(ov[a.id]||{})})),...custom];
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
+function key(a,apps){const i=order.indexOf(a.id);return i>=0?i:1000+apps.indexOf(a)}
+function saveOrder(){
+ document.querySelectorAll('.grid').forEach(g=>{const cat=g.dataset.cat;
+  g.querySelectorAll('.app:not(.add)').forEach(t=>{const id=t.dataset.id,a=all().find(x=>x.id===id);if(!a||a.k===cat)return;
+   if(id.startsWith('c_')){custom.find(x=>x.id===id).k=cat;sv('hub_custom',custom)}
+   else{ov[id]={n:a.n,e:a.e,...(ov[id]||{}),k:cat};sv('hub_ov',ov)}})});
+ const ids=[...document.querySelectorAll('.grid .app:not(.add)')].map(t=>t.dataset.id);
+ order=[...ids,...order.filter(x=>!ids.includes(x))];sv('hub_order',order);render();
+}
 function render(){
  const q=document.getElementById('q').value.trim().toLowerCase();
  const apps=all();let html='',cnt=0;
  CATS.forEach(cat=>{
-  const items=apps.filter(a=>a.k===cat&&!hidden.includes(a.id)&&(!q||a.n.toLowerCase().includes(q)||a.id.toLowerCase().includes(q)));
+  const items=apps.filter(a=>a.k===cat&&!hidden.includes(a.id)&&(!q||a.n.toLowerCase().includes(q)||a.id.toLowerCase().includes(q))).sort((x,y)=>key(x,apps)-key(y,apps));
   if(!items.length&&!(edit&&!q))return;
   cnt+=items.length;
-  html+=`<h2>${cat}</h2><div class="grid">`+items.map(a=>`<a class="app" href="${esc(a.u)}" data-id="${esc(a.id)}">
+  html+=`<h2>${cat}</h2><div class="grid" data-cat="${cat}">`+items.map(a=>`<a class="app" href="${esc(a.u)}" data-id="${esc(a.id)}">
    <button class="del" data-del="${esc(a.id)}">−</button>
    <div class="ic" style="background:${a.c}">${esc(a.e)}</div><div class="nm">${esc(a.n)}</div></a>`).join('')+
    `<div class="app add" data-cat="${cat}"><div class="ic">＋</div><div class="nm">추가</div></div></div>`;
  });
  document.getElementById('list').innerHTML=html;
+ if(edit&&!q&&window.Sortable)document.querySelectorAll('.grid').forEach(g=>Sortable.create(g,{group:'apps',animation:150,delay:250,delayOnTouchOnly:true,draggable:'.app:not(.add)',filter:'.del',preventOnFilter:false,ghostClass:'sg',onEnd:saveOrder}));
  document.getElementById('empty').style.display=(q&&!cnt)?'block':'none';
  const hb=document.getElementById('hiddenBox'),hs=apps.filter(a=>hidden.includes(a.id));
  hb.className='hidden-box'+(hs.length?' has':'');
