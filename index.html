@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="내 앱">
 <meta name="theme-color" content="#000000">
-<link rel="apple-touch-icon" href="icon.png?v=1.7">
+<link rel="apple-touch-icon" href="icon.png?v=1.8">
 <title>내 앱</title>
 <style>
 :root{--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#8e8e93;--line:#2c2c2e;--accent:#0a84ff}
@@ -74,7 +74,7 @@ body.edit .hidden-box.has{display:block}
 
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script>
-const VER='1.7';
+const VER='1.8';
 const B='https://ksm3228.github.io/';
 const CATS=['진료','생활·재정','교회·모임','기타'];
 const DEF=[
@@ -106,6 +106,8 @@ const all=()=>[...DEF.map(a=>({...a,u:B+a.id+'/',...(ov[a.id]||{})})),...custom]
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
 function key(a,apps){const i=order.indexOf(a.id);return i>=0?i:1000+apps.indexOf(a)}
+const SA=window.navigator.standalone===true;
+function link(u){return SA&&/^https:\/\//i.test(u)?'x-safari-'+u:u}
 function icon(a){return(a.i&&!(ov[a.id]&&ov[a.id].e)&&window.lucide)?`<i data-lucide="${a.i}"></i>`:esc(a.e)}
 function render(){
  const q=document.getElementById('q').value.trim().toLowerCase();
@@ -114,7 +116,7 @@ function render(){
   const items=apps.filter(a=>a.k===cat&&!hidden.includes(a.id)&&(!q||a.n.toLowerCase().includes(q)||a.id.toLowerCase().includes(q))).sort((x,y)=>key(x,apps)-key(y,apps));
   if(!items.length&&!(edit&&!q))return;
   cnt+=items.length;
-  html+=`<h2>${cat}</h2><div class="grid" data-cat="${cat}">`+items.map(a=>`<a class="app" href="${esc(a.u)}" data-id="${esc(a.id)}">
+  html+=`<h2>${cat}</h2><div class="grid" data-cat="${cat}">`+items.map(a=>`<a class="app" href="${esc(link(a.u))}" data-id="${esc(a.id)}">
    <button class="del" data-del="${esc(a.id)}">−</button>
    <div class="ic" style="background-color:${a.c}">${icon(a)}</div><div class="nm">${esc(a.n)}</div></a>`).join('')+
    `<div class="app add" data-cat="${cat}"><div class="ic">＋</div><div class="nm">추가</div></div></div>`;
