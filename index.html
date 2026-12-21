@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="내 앱">
 <meta name="theme-color" content="#000000">
-<link rel="apple-touch-icon" href="icon.png?v=1.4">
+<link rel="apple-touch-icon" href="icon.png?v=1.5">
 <title>내 앱</title>
 <style>
 :root{--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#8e8e93;--line:#2c2c2e;--accent:#0a84ff}
@@ -54,12 +54,11 @@ body.edit .hidden-box.has{display:block}
 </style>
 </head>
 <body>
-<header><h1>내 앱</h1><div><button class="hbtn" id="updBtn">업데이트<span id="dot"></span></button><button class="hbtn" id="editBtn">편집</button></div></header>
+<header><h1>내 앱 <span id="hv" style="font-size:14px;font-weight:500;color:var(--sub)"></span></h1><div><button class="hbtn" id="updBtn">업데이트<span id="dot"></span></button><button class="hbtn" id="editBtn">편집</button></div></header>
 <input class="search" id="q" type="search" placeholder="🔍 검색">
 <div id="list"></div>
 <div class="empty" id="empty">검색 결과 없음</div>
 <div class="hidden-box" id="hiddenBox"></div>
-<div class="ver">v1.4</div>
 
 <div class="modal" id="modal"><div class="sheet">
 <h3 id="mTitle">앱 추가</h3>
@@ -73,7 +72,7 @@ body.edit .hidden-box.has{display:block}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
 <script>
-const VER='1.4';
+const VER='1.5';
 const B='https://ksm3228.github.io/';
 const CATS=['진료','생활·재정','교회·모임','기타'];
 const DEF=[
@@ -178,6 +177,7 @@ document.getElementById('save').onclick=()=>{
  custom.push({id:'c_'+Date.now(),n,u,e:document.getElementById('fEmoji').value.trim()||'🔗',c:COLORS[custom.length%COLORS.length],k:fCat.value});
  sv('hub_custom',custom);document.getElementById('modal').classList.remove('on');render();
 };
+document.getElementById('hv').textContent='v'+VER;
 render();
 function reloadFresh(){location.replace(location.pathname+'?t='+Date.now())}
 document.getElementById('updBtn').onclick=reloadFresh;
