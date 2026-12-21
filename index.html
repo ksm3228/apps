@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="내 앱">
 <meta name="theme-color" content="#000000">
-<link rel="apple-touch-icon" href="icon.png?v=1.0">
+<link rel="apple-touch-icon" href="icon.png?v=1.1">
 <title>내 앱</title>
 <style>
 :root{--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#8e8e93;--line:#2c2c2e;--accent:#0a84ff}
@@ -58,15 +58,16 @@ body.edit .hidden-box.has{display:block}
 <div id="list"></div>
 <div class="empty" id="empty">검색 결과 없음</div>
 <div class="hidden-box" id="hiddenBox"></div>
-<div class="ver">v1.0</div>
+<div class="ver">v1.1</div>
 
 <div class="modal" id="modal"><div class="sheet">
-<h3>앱 추가</h3>
+<h3 id="mTitle">앱 추가</h3>
 <input id="fName" placeholder="이름 (예: 학회 자료)">
 <input id="fUrl" placeholder="주소 (https://...)" inputmode="url" autocapitalize="off">
 <input id="fEmoji" placeholder="아이콘 이모지 (예: 📌)" maxlength="4">
 <select id="fCat"></select>
 <div class="row"><button class="cc" id="cancel">취소</button><button class="ok" id="save">추가</button></div>
+<button class="cc" id="reset" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:none;font-size:15px;display:none">원래대로</button>
 </div></div>
 
 <script>
@@ -96,8 +97,8 @@ const DEF=[
 const COLORS=['#0a84ff','#30d158','#ff9f0a','#ff453a','#bf5af2','#64d2ff','#ff375f','#5e5ce6'];
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let hidden=ld('hub_hidden',[]), custom=ld('hub_custom',[]), edit=false;
-const all=()=>[...DEF.map(a=>({...a,u:B+a.id+'/'})),...custom];
+let hidden=ld('hub_hidden',[]), custom=ld('hub_custom',[]), ov=ld('hub_ov',{}), edit=false, editing=null;
+const all=()=>[...DEF.map(a=>({...a,u:B+a.id+'/',...(ov[a.id]||{})})),...custom];
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
 function render(){
@@ -127,7 +128,8 @@ document.getElementById('list').addEventListener('click',e=>{
   render();return}
  const ad=e.target.closest('.add');
  if(ad){openModal(ad.dataset.cat);return}
- if(edit&&e.target.closest('.app'))e.preventDefault();
+ const ap=e.target.closest('.app');
+ if(edit&&ap){e.preventDefault();openEdit(ap.dataset.id)}
 });
 document.getElementById('hiddenBox').addEventListener('click',e=>{
  const b=e.target.closest('[data-show]');if(!b)return;
@@ -141,10 +143,22 @@ document.getElementById('q').oninput=render;
 
 const fCat=document.getElementById('fCat');
 fCat.innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
-function openModal(cat){fCat.value=cat||'기타';['fName','fUrl','fEmoji'].forEach(i=>document.getElementById(i).value='');document.getElementById('modal').classList.add('on')}
+const $=i=>document.getElementById(i);
+function openModal(cat){editing=null;$('mTitle').textContent='앱 추가';$('save').textContent='추가';$('reset').style.display='none';$('fUrl').style.display='';
+ fCat.value=cat||'기타';['fName','fUrl','fEmoji'].forEach(i=>$(i).value='');$('modal').classList.add('on')}
+function openEdit(id){const a=all().find(x=>x.id===id);if(!a)return;editing=id;const isC=id.startsWith('c_');
+ $('mTitle').textContent='앱 수정';$('save').textContent='저장';$('fName').value=a.n;$('fEmoji').value=a.e;$('fUrl').value=a.u;
+ $('fUrl').style.display=isC?'':'none';fCat.value=a.k;$('reset').style.display=(!isC&&ov[id])?'block':'none';$('modal').classList.add('on')}
+$('reset').onclick=()=>{delete ov[editing];sv('hub_ov',ov);$('modal').classList.remove('on');render()};
 document.getElementById('cancel').onclick=()=>document.getElementById('modal').classList.remove('on');
 document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.target.classList.remove('on')};
 document.getElementById('save').onclick=()=>{
+ if(editing){const n=$('fName').value.trim();if(!n){alert('이름을 입력하세요');return}
+  const e=$('fEmoji').value.trim()||'🔗',k=fCat.value;
+  if(editing.startsWith('c_')){let u=$('fUrl').value.trim();if(!u){alert('주소를 입력하세요');return}if(!/^https?:\/\//i.test(u))u='https://'+u;
+   const c=custom.find(x=>x.id===editing);Object.assign(c,{n,e,k,u});sv('hub_custom',custom)}
+  else{ov[editing]={n,e,k};sv('hub_ov',ov)}
+  $('modal').classList.remove('on');render();return}
  const n=document.getElementById('fName').value.trim();let u=document.getElementById('fUrl').value.trim();
  if(!n||!u){alert('이름과 주소를 입력하세요');return}
  if(!/^https?:\/\//i.test(u))u='https://'+u;
