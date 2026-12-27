@@ -90,7 +90,7 @@ body.edit .hidden-box.has{display:block}
 
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script>
-const VER='2.1';
+const VER='2.2';
 const B='https://ksm3228.github.io/';
 const CATS=['진료','생활·재정','교회·모임','기타'];
 const DEF=[
@@ -109,18 +109,19 @@ const DEF=[
  {id:'committe-budget',i:'book-open',n:'회계 장부',e:'📒',c:'#ffd60a',k:'교회·모임'},
  {id:'mom_school',i:'heart-handshake',n:'어머니학교',e:'👩‍👧',c:'#ff375f',k:'교회·모임'},
  {id:'leaders',i:'users',n:'임원 할 일',e:'👥',c:'#0f5f52',k:'교회·모임'},
- {id:'Danang_travel',i:'plane',n:'여행 플래너',e:'✈️',c:'#32ade6',k:'기타'}
+ {id:'Danang_travel',i:'plane',n:'여행 플래너',e:'✈️',c:'#32ade6',k:'기타'},
+ {id:'youtube-liked',i:'youtube',n:'유튜브 좋아요',e:'▶️',c:'#ff0000',k:'기타',u:'https://www.youtube.com/playlist?list=LL'}
 ];
 const COLORS=['#0a84ff','#30d158','#ff9f0a','#ff453a','#bf5af2','#64d2ff','#ff375f','#5e5ce6'];
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let hidden=ld('hub_hidden',[]), custom=ld('hub_custom',[]), ov=ld('hub_ov',{}), order=ld('hub_order',[]), edit=false, editing=null;
-const all=()=>[...DEF.map(a=>({...a,u:B+a.id+'/',...(ov[a.id]||{})})),...custom];
+const all=()=>[...DEF.map(a=>({...a,u:a.u||(B+a.id+'/'),...(ov[a.id]||{})})),...custom];
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
 function key(a,apps){const i=order.indexOf(a.id);return i>=0?i:1000+apps.indexOf(a)}
 const SA=window.navigator.standalone===true;
-function link(u){return SA&&/^https:\/\//i.test(u)?'x-safari-'+u:u}
+function link(u){if(SA&&/^https:\/\/(www\.|m\.)?youtube\.com\//i.test(u))return u.replace(/^https:\/\/(www\.|m\.)?/i,'youtube://www.');return SA&&/^https:\/\//i.test(u)?'x-safari-'+u:u}
 function icon(a){return(a.i&&!(ov[a.id]&&ov[a.id].e)&&window.lucide)?`<i data-lucide="${a.i}"></i>`:esc(a.e)}
 function render(){
  const q=document.getElementById('q').value.trim().toLowerCase();
