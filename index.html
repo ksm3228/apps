@@ -52,11 +52,27 @@ body.edit .hidden-box.has{display:block}
 .ok{background:var(--accent);color:#fff}.cc{background:var(--line);color:var(--text)}
 .ver{text-align:center;color:var(--sub);font-size:11px;margin-top:10px}
 .empty{color:var(--sub);text-align:center;padding:30px 0;font-size:14px;display:none}
+.mac{background:var(--card);border-radius:14px;padding:10px 14px;margin-bottom:20px;display:none}
+.mac.on{display:block}
+.mac .mh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);font-weight:600;margin-bottom:4px}
+.mac .mh button{background:none;border:none;color:var(--accent);font-size:13px}
+.mrow{padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45}
+.mrow:first-of-type{border-top:none}
+.mrow .t{display:flex;justify-content:space-between;font-weight:600}
+.mrow .t span{font-weight:400;color:var(--sub);font-size:12px}
+.mrow .s{color:var(--text);font-size:13px}
+.mrow .d{display:none;color:var(--sub);font-size:12.5px;margin-top:4px}
+.mrow.open .d{display:block}
+.mrow.stale{opacity:.5}
+.bad{color:#ff3b30;font-weight:600}.warn{color:#ff9500;font-weight:600}
+.mlogin{width:100%;padding:11px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:15px;font-weight:600;margin-top:4px}
+.mmsg{color:var(--sub);font-size:13px;padding:4px 0}
 </style>
 </head>
 <body>
 <header><h1>내 앱 <span id="hv" style="font-size:14px;font-weight:500;color:var(--sub)"></span></h1><div><button class="hbtn" id="updBtn">업데이트<span id="dot"></span></button><button class="hbtn" id="editBtn">편집</button></div></header>
 <input class="search" id="q" type="search" placeholder="🔍 검색">
+<div class="mac on" id="macBox"><div class="mh">맥북 상태<span id="macAge"></span></div><div id="macBody"><div class="mmsg">불러오는 중…</div></div></div>
 <div id="list"></div>
 <div class="empty" id="empty">검색 결과 없음</div>
 <div class="hidden-box" id="hiddenBox"></div>
@@ -74,7 +90,7 @@ body.edit .hidden-box.has{display:block}
 
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script>
-const VER='2.0';
+const VER='2.1';
 const B='https://ksm3228.github.io/';
 const CATS=['진료','생활·재정','교회·모임','기타'];
 const DEF=[
@@ -194,6 +210,67 @@ function checkUpd(){
 }
 checkUpd();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});
+</script>
+<script type="module">
+// 맥북 상태: 통합제어앱이 5분마다 올리는 값 (Firebase ward-app-257c4 / mac_status)
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+const app = initializeApp({
+  apiKey: "AIzaSyC9k6iGUcNObjxQGtlVOuP5_YSpErT9DtA",
+  authDomain: "ward-app-257c4.firebaseapp.com",
+  databaseURL: "https://ward-app-257c4-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ward-app-257c4",
+  appId: "1:261869081149:web:6f17dcd81b194ee5861054"
+}, "macstatus");
+const auth = getAuth(app), db = getDatabase(app);
+const body = document.getElementById('macBody');
+let data = null, openId = null;
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function ago(ms){ const m = Math.max(0, Math.round((Date.now()-ms)/60000));
+  if(m < 1) return '방금'; if(m < 60) return m+'분 전'; const h = Math.floor(m/60);
+  if(h < 24) return h+'시간 전'; return Math.floor(h/24)+'일 전'; }
+function render(){
+  if(!data){ body.innerHTML = '<div class="mmsg">아직 올라온 맥 상태가 없습니다. 통합제어앱 v6.9 이상에서 전송이 켜져 있는지 확인하세요.</div>'; return; }
+  const rows = Object.entries(data).sort((a,b)=>(b[1].updatedAt||0)-(a[1].updatedAt||0));
+  body.innerHTML = rows.map(([id, m]) => {
+    const stale = Date.now() - (m.updatedAt||0) > 15*60000;
+    const b = m.battery || {}, n = m.network || {}, d = m.disk || {}, mem = m.memory || {};
+    const bat = b.has ? `<span class="${b.pct<=20&&!b.ac?'bad':''}">🔋 ${b.pct}%${b.charging?' 충전 중':(b.ac?' 전원':'')}</span>` : '🔌 전원';
+    const net = n.kind==='wired' ? '🌐 유선' : (n.kind==='wifi' ? `📶 ${esc(n.name)}` : '⚠️ 연결 없음');
+    const free = d.total ? d.total - d.used : null;
+    const dcls = free==null ? '' : (free<20||free/d.total<.1 ? 'bad' : (free<40||free/d.total<.2 ? 'warn' : ''));
+    const disk = free==null ? '' : ` · <span class="${dcls}">💽 ${free.toFixed(0)}GB 남음</span>`;
+    const memt = mem.freePct!=null ? ` · <span class="${mem.freePct<20?'bad':''}">메모리 여유 ${mem.freePct}%</span>` : '';
+    const bt = (m.bluetooth||[]).map(x => `${esc(x.name)} ${x.pct!=null?x.pct+'%':''}`).join(', ');
+    const det = [
+      n.kind==='wifi' || n.kind==='wired' ? `네트워크: ${esc(n.detail||'')}` : '',
+      d.total ? `저장 공간: ${(d.total-d.used).toFixed(1)} / ${d.total.toFixed(0)} GB` : '',
+      mem.total ? `메모리: ${mem.used?.toFixed(1)} / ${mem.total.toFixed(0)} GB` : '',
+      b.has && b.health!=null ? `배터리 최대 용량 ${b.health}% · 충전 ${b.cycles??'-'}회` : '',
+      bt ? `블루투스: ${bt}` : '',
+      m.sleep ? `잠자기 방지: ${esc(m.sleep)}` : '',
+      m.version ? `통합제어앱 v${esc(m.version)}` : ''
+    ].filter(Boolean).join('<br>');
+    return `<div class="mrow${stale?' stale':''}${openId===id?' open':''}" data-id="${esc(id)}">
+      <div class="t">💻 ${esc(m.name||'Mac')}<span>${ago(m.updatedAt||0)} 갱신</span></div>
+      <div class="s">${bat} · ${net}${disk}${memt}</div><div class="d">${det}</div></div>`;
+  }).join('');
+  body.querySelectorAll('.mrow').forEach(el => el.onclick = () => { openId = openId===el.dataset.id ? null : el.dataset.id; render(); });
+}
+setInterval(() => data && render(), 30000);
+onAuthStateChanged(auth, user => {
+  if(!user){
+    body.innerHTML = '<div class="mmsg">가계부와 같은 Google 계정으로 한 번 로그인하면 볼 수 있습니다.</div><button class="mlogin" id="macLogin">Google 로그인</button>';
+    document.getElementById('macLogin').onclick = async () => {
+      const p = new GoogleAuthProvider();
+      try { await signInWithPopup(auth, p); } catch(e) { try { await signInWithRedirect(auth, p); } catch(e2) { alert('로그인 실패: ' + e2.message); } }
+    };
+    return;
+  }
+  onValue(ref(db, 'mac_status'), snap => { data = snap.val(); render(); },
+    err => { body.innerHTML = '<div class="mmsg">읽기 권한이 없습니다. Firebase 데이터베이스 규칙에 mac_status 읽기 권한을 추가해야 합니다.</div>'; });
+});
 </script>
 </body>
 </html>
