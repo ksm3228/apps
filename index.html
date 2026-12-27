@@ -97,7 +97,6 @@ body.edit .hidden-box.has{display:block}
 <div class="yt-hd" style="margin-top:0"><h1>유튜브 모음</h1></div>
 <div class="yt-add">
 <input id="ytUrl" placeholder="유튜브 링크 붙여넣기" inputmode="url" autocapitalize="off" autocomplete="off">
-<input id="ytTitle" placeholder="제목 (비우면 자동)">
 <button id="ytAddBtn">추가</button>
 </div>
 <div id="ytList"></div>
@@ -115,7 +114,7 @@ body.edit .hidden-box.has{display:block}
 
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script>
-const VER='2.5';
+const VER='2.6';
 const B='https://ksm3228.github.io/';
 const CATS=['진료','생활·재정','교회·모임','기타'];
 const DEF=[
@@ -196,12 +195,12 @@ document.getElementById('ytList').addEventListener('click',e=>{
  const i=+x.dataset.yx;if(confirm('목록에서 뺄까요?\n'+(yt[i].t||yt[i].url))){yt.splice(i,1);sv('hub_yt',yt);ytRender()}
 });
 document.getElementById('ytAddBtn').onclick=()=>{
- let u=document.getElementById('ytUrl').value.trim();const t=document.getElementById('ytTitle').value.trim();
+ let u=document.getElementById('ytUrl').value.trim();const t='';
  const mu=u.match(/https?:\/\/\S+/);if(mu)u=mu[0];
  if(!/youtu\.?be/i.test(u)){alert('유튜브 링크를 넣어 주세요');return}
  if(!/^https?:\/\//i.test(u))u='https://'+u;
  const item={url:u,t,vid:ytId(u)};yt.unshift(item);sv('hub_yt',yt);
- document.getElementById('ytUrl').value='';document.getElementById('ytTitle').value='';ytRender();
+ document.getElementById('ytUrl').value='';ytRender();
  if(!t)fetch('https://noembed.com/embed?url='+encodeURIComponent(u)).then(r=>r.json()).then(j=>{if(j&&j.title){item.t=j.title;sv('hub_yt',yt);ytRender()}}).catch(()=>{});
 };
 
