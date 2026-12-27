@@ -115,7 +115,7 @@ body.edit .hidden-box.has{display:block}
 
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script>
-const VER='2.4';
+const VER='2.5';
 const B='https://ksm3228.github.io/';
 const CATS=['진료','생활·재정','교회·모임','기타'];
 const DEF=[
@@ -185,7 +185,7 @@ function ytId(u){const m=u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/|\/em
 function ytRender(){
  const L=document.getElementById('ytList');
  if(!yt.length){L.innerHTML='<div class="yt-empty">위에 유튜브 링크를 붙여 넣어 추가하세요</div>';return}
- L.innerHTML=yt.map((v,i)=>`<a class="yt-item" href="${esc(link(v.url))}"><div class="yt-th" style="${v.vid?`background-image:url(https://i.ytimg.com/vi/${v.vid}/mqdefault.jpg)`:''}">${v.vid?'':'▶'}</div>
+ L.innerHTML=yt.map((v,i)=>`<a class="yt-item" href="${esc(link(v.vid?'https://www.youtube.com/watch?v='+v.vid:v.url))}"><div class="yt-th" style="${v.vid?`background-image:url(https://i.ytimg.com/vi/${v.vid}/mqdefault.jpg)`:''}">${v.vid?'':'▶'}</div>
  <div class="yt-tt">${esc(v.t||v.url)}</div><button class="yt-x" data-yx="${i}">✕</button></a>`).join('');
 }
 function openYT(){ytRender();document.getElementById('yt').classList.add('on');document.body.style.overflow='hidden'}
