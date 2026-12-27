@@ -55,6 +55,8 @@ body.edit .hidden-box.has{display:block}
 .mac{background:var(--card);border-radius:14px;padding:10px 14px;margin-bottom:20px;display:none}
 .mac.on{display:block}
 .mac .mh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);font-weight:600;margin-bottom:4px}
+.mac .mh{cursor:pointer;margin-bottom:0}.mac.open .mh{margin-bottom:4px}#macBody{display:none}.mac.open #macBody{display:block}
+.mac .mv{transition:transform .2s;display:inline-block;margin-left:6px}.mac.open .mv{transform:rotate(90deg)}
 .mac .mh button{background:none;border:none;color:var(--accent);font-size:13px}
 .mrow{padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45}
 .mrow:first-of-type{border-top:none}
@@ -85,7 +87,7 @@ body.edit .hidden-box.has{display:block}
 <body>
 <header><h1>내 앱 <span id="hv" style="font-size:14px;font-weight:500;color:var(--sub)"></span></h1><div><button class="hbtn" id="updBtn">업데이트<span id="dot"></span></button><button class="hbtn" id="editBtn">편집</button></div></header>
 <input class="search" id="q" type="search" placeholder="🔍 검색">
-<div class="mac on" id="macBox"><div class="mh">맥북 상태<span id="macAge"></span></div><div id="macBody"><div class="mmsg">불러오는 중…</div></div></div>
+<div class="mac on" id="macBox"><div class="mh" id="macHead"><span>맥북 상태<span class="mv">›</span></span><span id="macAge" style="font-weight:500"></span></div><div id="macBody"><div class="mmsg">불러오는 중…</div></div></div>
 <div id="list"></div>
 <div class="empty" id="empty">검색 결과 없음</div>
 <div class="hidden-box" id="hiddenBox"></div>
@@ -113,7 +115,7 @@ body.edit .hidden-box.has{display:block}
 
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script>
-const VER='2.3';
+const VER='2.4';
 const B='https://ksm3228.github.io/';
 const CATS=['진료','생활·재정','교회·모임','기타'];
 const DEF=[
@@ -283,6 +285,7 @@ function ago(ms){ const m = Math.max(0, Math.round((Date.now()-ms)/60000));
 function render(){
   if(!data){ body.innerHTML = '<div class="mmsg">아직 올라온 맥 상태가 없습니다. 통합제어앱 v6.9 이상에서 전송이 켜져 있는지 확인하세요.</div>'; return; }
   const rows = Object.entries(data).sort((a,b)=>(b[1].updatedAt||0)-(a[1].updatedAt||0));
+  { const f = rows[0] && rows[0][1], fb = (f&&f.battery)||{}; document.getElementById('macAge').textContent = f ? `${fb.has?'🔋 '+fb.pct+'% · ':''}${ago(f.updatedAt||0)}` : ''; }
   body.innerHTML = rows.map(([id, m]) => {
     const stale = Date.now() - (m.updatedAt||0) > 15*60000;
     const b = m.battery || {}, n = m.network || {}, d = m.disk || {}, mem = m.memory || {};
@@ -309,6 +312,7 @@ function render(){
   body.querySelectorAll('.mrow').forEach(el => el.onclick = () => { openId = openId===el.dataset.id ? null : el.dataset.id; render(); });
 }
 setInterval(() => data && render(), 30000);
+document.getElementById('macHead').onclick = () => document.getElementById('macBox').classList.toggle('open');
 onAuthStateChanged(auth, user => {
   if(!user){
     body.innerHTML = '<div class="mmsg">가계부와 같은 Google 계정으로 한 번 로그인하면 볼 수 있습니다.</div><button class="mlogin" id="macLogin">Google 로그인</button>';
