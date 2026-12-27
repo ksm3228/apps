@@ -67,6 +67,19 @@ body.edit .hidden-box.has{display:block}
 .bad{color:#ff3b30;font-weight:600}.warn{color:#ff9500;font-weight:600}
 .mlogin{width:100%;padding:11px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:15px;font-weight:600;margin-top:4px}
 .mmsg{color:var(--sub);font-size:13px;padding:4px 0}
+.yt{position:fixed;inset:0;background:var(--bg);z-index:8;overflow-y:auto;display:none;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+.yt.on{display:block}
+.yt-hd{display:flex;align-items:center;gap:6px;margin:4px 0 14px}
+.yt-hd h1{font-size:26px}
+.yt-back{background:none;border:none;color:var(--accent);font-size:17px;padding:6px 6px 6px 0}
+.yt-add{background:var(--card);border-radius:14px;padding:12px;margin-bottom:18px}
+.yt-add input{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px;margin-bottom:8px;-webkit-user-select:text;user-select:text}
+.yt-add button{width:100%;padding:12px;border-radius:10px;border:none;background:#ff0000;color:#fff;font-size:16px;font-weight:600}
+.yt-item{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:8px;margin-bottom:10px;text-decoration:none;color:var(--text)}
+.yt-th{width:112px;height:63px;border-radius:9px;background:#333 center/cover;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px}
+.yt-tt{flex:1;font-size:14px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;word-break:break-all}
+.yt-x{background:none;border:none;color:var(--sub);font-size:20px;padding:8px;flex-shrink:0}
+.yt-empty{color:var(--sub);text-align:center;padding:30px 0;font-size:14px}
 </style>
 </head>
 <body>
@@ -77,6 +90,16 @@ body.edit .hidden-box.has{display:block}
 <div class="empty" id="empty">검색 결과 없음</div>
 <div class="hidden-box" id="hiddenBox"></div>
 
+<div class="yt" id="yt">
+<div class="yt-hd"><button class="yt-back" id="ytBack">‹ 내 앱</button></div>
+<div class="yt-hd" style="margin-top:0"><h1>유튜브 모음</h1></div>
+<div class="yt-add">
+<input id="ytUrl" placeholder="유튜브 링크 붙여넣기" inputmode="url" autocapitalize="off" autocomplete="off">
+<input id="ytTitle" placeholder="제목 (비우면 자동)">
+<button id="ytAddBtn">추가</button>
+</div>
+<div id="ytList"></div>
+</div>
 <div class="modal" id="modal"><div class="sheet">
 <h3 id="mTitle">앱 추가</h3>
 <div class="row" id="mvRow" style="margin:0 0 12px"><button class="cc" id="mvL">◀ 앞으로</button><button class="cc" id="mvR">뒤로 ▶</button></div>
@@ -90,7 +113,7 @@ body.edit .hidden-box.has{display:block}
 
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script>
-const VER='2.2';
+const VER='2.3';
 const B='https://ksm3228.github.io/';
 const CATS=['진료','생활·재정','교회·모임','기타'];
 const DEF=[
@@ -110,7 +133,7 @@ const DEF=[
  {id:'mom_school',i:'heart-handshake',n:'어머니학교',e:'👩‍👧',c:'#ff375f',k:'교회·모임'},
  {id:'leaders',i:'users',n:'임원 할 일',e:'👥',c:'#0f5f52',k:'교회·모임'},
  {id:'Danang_travel',i:'plane',n:'여행 플래너',e:'✈️',c:'#32ade6',k:'기타'},
- {id:'youtube-liked',i:'youtube',n:'유튜브 좋아요',e:'▶️',c:'#ff0000',k:'기타',u:'https://www.youtube.com/playlist?list=LL'}
+ {id:'youtube-liked',i:'youtube',n:'유튜브 모음',e:'▶️',c:'#ff0000',k:'기타',u:'#yt',panel:1}
 ];
 const COLORS=['#0a84ff','#30d158','#ff9f0a','#ff453a','#bf5af2','#64d2ff','#ff375f','#5e5ce6'];
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -152,8 +175,34 @@ document.getElementById('list').addEventListener('click',e=>{
  const ad=e.target.closest('.add');
  if(ad){openModal(ad.dataset.cat);return}
  const ap=e.target.closest('.app');
- if(edit&&ap){e.preventDefault();openEdit(ap.dataset.id)}
+ if(edit&&ap){e.preventDefault();openEdit(ap.dataset.id);return}
+ if(ap&&ap.getAttribute('href')==='#yt'){e.preventDefault();openYT()}
 });
+let yt=ld('hub_yt',[]);
+function ytId(u){const m=u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/);return m?m[1]:''}
+function ytRender(){
+ const L=document.getElementById('ytList');
+ if(!yt.length){L.innerHTML='<div class="yt-empty">위에 유튜브 링크를 붙여 넣어 추가하세요</div>';return}
+ L.innerHTML=yt.map((v,i)=>`<a class="yt-item" href="${esc(link(v.url))}"><div class="yt-th" style="${v.vid?`background-image:url(https://i.ytimg.com/vi/${v.vid}/mqdefault.jpg)`:''}">${v.vid?'':'▶'}</div>
+ <div class="yt-tt">${esc(v.t||v.url)}</div><button class="yt-x" data-yx="${i}">✕</button></a>`).join('');
+}
+function openYT(){ytRender();document.getElementById('yt').classList.add('on');document.body.style.overflow='hidden'}
+function closeYT(){document.getElementById('yt').classList.remove('on');document.body.style.overflow=''}
+document.getElementById('ytBack').onclick=closeYT;
+document.getElementById('ytList').addEventListener('click',e=>{
+ const x=e.target.closest('[data-yx]');if(!x)return;e.preventDefault();
+ const i=+x.dataset.yx;if(confirm('목록에서 뺄까요?\n'+(yt[i].t||yt[i].url))){yt.splice(i,1);sv('hub_yt',yt);ytRender()}
+});
+document.getElementById('ytAddBtn').onclick=()=>{
+ let u=document.getElementById('ytUrl').value.trim();const t=document.getElementById('ytTitle').value.trim();
+ const mu=u.match(/https?:\/\/\S+/);if(mu)u=mu[0];
+ if(!/youtu\.?be/i.test(u)){alert('유튜브 링크를 넣어 주세요');return}
+ if(!/^https?:\/\//i.test(u))u='https://'+u;
+ const item={url:u,t,vid:ytId(u)};yt.unshift(item);sv('hub_yt',yt);
+ document.getElementById('ytUrl').value='';document.getElementById('ytTitle').value='';ytRender();
+ if(!t)fetch('https://noembed.com/embed?url='+encodeURIComponent(u)).then(r=>r.json()).then(j=>{if(j&&j.title){item.t=j.title;sv('hub_yt',yt);ytRender()}}).catch(()=>{});
+};
+
 document.getElementById('hiddenBox').addEventListener('click',e=>{
  const b=e.target.closest('[data-show]');if(!b)return;
  hidden=hidden.filter(x=>x!==b.dataset.show);sv('hub_hidden',hidden);render();
