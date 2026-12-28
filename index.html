@@ -86,7 +86,6 @@ body.edit .hidden-box.has{display:block}
 </head>
 <body>
 <header><h1>내 앱 <span id="hv" style="font-size:14px;font-weight:500;color:var(--sub)"></span></h1><div><button class="hbtn" id="updBtn">업데이트<span id="dot"></span></button><button class="hbtn" id="editBtn">편집</button></div></header>
-<input class="search" id="q" type="search" placeholder="🔍 검색">
 <div class="mac on" id="macBox"><div class="mh" id="macHead"><span>맥북 상태<span class="mv">›</span></span><span id="macAge" style="font-weight:500"></span></div><div id="macBody"><div class="mmsg">불러오는 중…</div></div></div>
 <div id="list"></div>
 <div class="empty" id="empty">검색 결과 없음</div>
@@ -114,7 +113,7 @@ body.edit .hidden-box.has{display:block}
 
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script>
-const VER='2.6';
+const VER='2.7';
 const B='https://ksm3228.github.io/';
 const CATS=['진료','생활·재정','교회·모임','기타'];
 const DEF=[
@@ -148,7 +147,7 @@ const SA=window.navigator.standalone===true;
 function link(u){if(SA&&/^https:\/\/(www\.|m\.)?youtube\.com\//i.test(u))return u.replace(/^https:\/\/(www\.|m\.)?/i,'youtube://www.');return SA&&/^https:\/\//i.test(u)?'x-safari-'+u:u}
 function icon(a){return(a.i&&!(ov[a.id]&&ov[a.id].e)&&window.lucide)?`<i data-lucide="${a.i}"></i>`:esc(a.e)}
 function render(){
- const q=document.getElementById('q').value.trim().toLowerCase();
+ const q='';
  const apps=all();let html='',cnt=0;
  CATS.forEach(cat=>{
   const items=apps.filter(a=>a.k===cat&&!hidden.includes(a.id)&&(!q||a.n.toLowerCase().includes(q)||a.id.toLowerCase().includes(q))).sort((x,y)=>key(x,apps)-key(y,apps));
@@ -212,7 +211,6 @@ document.getElementById('editBtn').onclick=()=>{
  edit=!edit;document.body.classList.toggle('edit',edit);
  document.getElementById('editBtn').textContent=edit?'완료':'편집';render();
 };
-document.getElementById('q').oninput=render;
 
 const fCat=document.getElementById('fCat');
 fCat.innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
