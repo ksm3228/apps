@@ -81,7 +81,7 @@ details p{padding-bottom:12px}
 <script src="three.min.js"></script>
 <script>
 (function(){
-var VER='1.0';
+var VER='1.1';
 var $=function(i){return document.getElementById(i);},msg=$('msg'),cv=$('cv'),box=$('box'),pop=$('pop'),us=$('us'),R;
 $('ver').textContent='v'+VER;
 function say(t,bad){msg.textContent=t;msg.className=bad?'bad':'';}
@@ -123,7 +123,7 @@ tube('bone','Femoral shaft(대퇴골 간부)',[[-14,-3.4,-1],[-13.6,-8,-0.6],[-1
 tube('bone','Superior pubic ramus(치골 상지)',[[-7.2,1.4,1.2],[-4.2,0.2,2.9],[-1,-1.6,3.3]],0.8);
 tube('bone','Ischiopubic ramus(좌골치골지)',[[-7.6,-1.8,-2.2],[-7.4,-5.6,-3.2],[-5,-6,-0.6],[-1.2,-3.4,2.7]],0.85);
 tube('bone','Ischium(좌골)',[[-7.6,2.4,-2.6],[-6.9,0,-2],[-7.4,-2.2,-2.3]],1);
-(function(){var g=new THREE.TorusGeometry(2.75,0.55,14,40),p=[],a=Math.PI/2-0.35;g.rotateY(a);g.translate(-8.6,0.2,-0.2);add('bone',g,'Acetabular rim(비구연)');
+(function(){var g=new THREE.TorusGeometry(2.75,0.55,14,40),p=[],a=Math.PI/2+0.35;g.rotateY(a);g.translate(-8.6,0.2,-0.2);add('bone',g,'Acetabular rim(비구연)');
 for(var i=0;i<120;i++){var h=i/120*Math.PI*2;p.push(V([2.75*Math.cos(h),2.75*Math.sin(h),0]).applyAxisAngle(V([0,1,0]),a).add(V([-8.6,0.2,-0.2])));}reg('bone','Acetabular rim(비구연)',p,0.55);})();
 (function(){
 var bot=new THREE.CatmullRomCurve3([[-10.8,2.6,2.3],[-10.4,3,0],[-9,3,-2.6],[-6.8,4.6,-5.6]].map(V)),top=new THREE.CatmullRomCurve3([[-12.6,8.6,4],[-14.4,12.4,1],[-13.4,14,-3],[-8.6,12.6,-7.6],[-4.6,9,-9]].map(V)),nu=36,nv=14,pos=[],ix=[],pt=[],u,v;
