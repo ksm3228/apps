@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Psoas major">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Psoas major</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--text:#000;--sub:#636368;--line:#d1d1d6;--accent:#0062cc;--abg:#dcebfb;--bad:#c4221a}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#98989f;--line:#3a3a3c;--accent:#5eb0ff;--abg:#12304d;--bad:#ff6961}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;-webkit-text-size-adjust:100%;
+padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 12px)}
+main,header{max-width:860px;margin:0 auto}
+header{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+header a{color:var(--accent);text-decoration:none;font-size:16px;padding:10px 6px 10px 0;margin-right:auto}
+h1{font-size:20px;font-weight:700}
+#ver{font-size:12px;color:var(--sub);margin-left:auto}
+button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;touch-action:manipulation;cursor:pointer}
+button:focus-visible,input:focus-visible,canvas:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px}
+#box{position:relative;min-height:340px;overflow:hidden;border-radius:12px;background:var(--card)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#us{width:100%;aspect-ratio:46/65;display:block;border-radius:8px;background:#000}
+.zm{position:absolute;right:6px;bottom:6px;display:flex;gap:6px}
+.zm button{width:44px;height:44px;font-size:22px;line-height:1}
+#pop{position:absolute;transform:translate(-50%,-125%);font-size:12px;line-height:1.35;font-weight:600;padding:4px 8px;border-radius:8px;background:var(--card);border:1px solid var(--sub);width:max-content;max-width:150px;text-align:center;word-break:keep-all;pointer-events:none;visibility:hidden}
+#msg{font-size:14px;line-height:1.6;min-height:68px;margin:8px 0 0}
+#msg.bad{color:var(--bad)}
+.gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.gr.s{gap:6px;margin-top:6px}
+.gr button{min-height:44px;font-size:13px;line-height:1.3;display:flex;align-items:center;gap:8px;justify-content:center;padding:4px 8px}
+.gr button[aria-pressed=true]{background:var(--abg);color:var(--accent);border-color:var(--accent)}
+.tg button{justify-content:flex-start;text-align:left}
+.tg button[aria-pressed=true]{background:var(--card);color:var(--text);border-color:var(--line)}
+.tg button[aria-pressed=false]{color:var(--sub);text-decoration:line-through}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.sl{display:grid;grid-template-columns:92px minmax(0,1fr) 56px;align-items:center;gap:8px;min-height:40px;font-size:13px;color:var(--sub)}
+.sl input{width:100%;height:32px;accent-color:var(--accent)}
+.sl span{text-align:right;font-weight:600;color:var(--text)}
+details{background:var(--card);border-radius:12px;margin-top:14px;padding:0 14px;font-size:14px;line-height:1.7}
+summary{padding:12px 0;font-weight:600;cursor:pointer}
+details p{padding-bottom:12px}
+.note{font-size:12.5px;line-height:1.6;color:var(--sub);margin:14px 2px 0}
+@media (min-width:700px){.tg,#views{grid-template-columns:repeat(4,minmax(0,1fr))}#msg{min-height:46px}}
+</style>
+</head>
+<body>
+<header><a href="../">‹ 통증</a><h1>Psoas major</h1><span id="ver"></span></header>
+<main>
+<div class="gr" style="margin:0 0 10px"><button id="mn" aria-pressed="true">이름 보기</button><button id="mi" aria-pressed="false">주사 놓기</button></div>
+<div class="top">
+<div id="box">
+<canvas id="cv" tabindex="0" role="img" aria-label="오른쪽 골반 3차원 모식도. 화살표 키로 회전"></canvas>
+<div id="pop" aria-hidden="true"></div>
+<div class="zm"><button id="zo" aria-label="축소">−</button><button id="zi" aria-label="확대">＋</button></div>
+</div>
+<div>
+<canvas id="us" role="img" aria-label="모의 초음파 화면"></canvas>
+<div class="gr s"><button id="ut" aria-pressed="true">가로</button><button id="ul" aria-pressed="false">세로</button></div>
+<div class="gr s"><button id="uf" aria-pressed="false">좌우 반전</button><button id="ua" aria-pressed="true">약어</button></div>
+</div>
+</div>
+<p id="msg" aria-live="polite" aria-atomic="true">3D나 초음파의 구조물을 누르면 이름이 나옵니다. 3D는 드래그로 회전합니다.</p>
+<div class="sl"><label for="py">탐촉자 상→하</label><input id="py" type="range" min="-5" max="5" step="0.1" value="-0.5"><span id="pyo"></span></div>
+<div class="sl"><label for="px">탐촉자 외→내</label><input id="px" type="range" min="-13" max="-4" step="0.1" value="-8.9"><span id="pxo"></span></div>
+<div class="sl"><label for="dp">바늘 깊이</label><input id="dp" type="range" min="0" max="10" step="0.1" value="0"><span id="do">0.0 cm</span></div>
+<div class="gr"><button id="ex">예시 경로</button><button id="rs">바늘 빼기</button></div>
+<div class="gr" id="views"></div>
+<div class="gr tg" id="tog"></div>
+<details><summary>초음파 약어</summary><p>FA: Femoral artery(대퇴동맥)<br>FV: Femoral vein(대퇴정맥)<br>FN: Femoral nerve(대퇴신경)<br>EIA: External iliac artery(외장골동맥)<br>EIV: External iliac vein(외장골정맥)<br>DFA: Deep femoral artery(심부대퇴동맥)<br>LCFA: Lateral circumflex femoral artery(외측대퇴회선동맥)<br>RF: Rectus femoris(대퇴직근)<br>IL: Inguinal ligament(서혜인대)<br>FH: Femoral head(대퇴골두)</p></details>
+<p class="note">해부학적 위치 관계를 단순화한 모식도와 모의 초음파입니다. 피부 위치와 깊이는 가정한 값이므로 실제 시술의 깊이와 경로는 환자의 초음파 영상으로 확인하세요.</p>
+</main>
+<script src="three.min.js"></script>
+<script>
+(function(){
+var VER='1.0';
+var $=function(i){return document.getElementById(i);},msg=$('msg'),cv=$('cv'),box=$('box'),pop=$('pop'),us=$('us'),R;
+$('ver').textContent='v'+VER;
+function say(t,bad){msg.textContent=t;msg.className=bad?'bad':'';}
+try{R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});}catch(e){say('이 기기에서 3D 화면을 열 수 없습니다.',true);return;}
+var DPR=Math.min(window.devicePixelRatio||1,2);R.setPixelRatio(DPR);
+var S=new THREE.Scene(),C=new THREE.PerspectiveCamera(35,1,0.5,300);
+S.add(new THREE.HemisphereLight(0xffffff,0x888888,0.85));
+var L=new THREE.DirectionalLight(0xffffff,0.55);S.add(L);
+var V=function(a){return new THREE.Vector3(a[0],a[1],a[2]);};
+
+// 구조물 정의 (단위 cm, x+ 안쪽 / y+ 위 / z+ 앞)
+var defs=[['bone','Bone(뼈)','#D9CDB4'],['psoas','Psoas major(대요근)','#C4473A'],['iliacus','Iliacus(장골근)','#E58A62'],['rf','Rectus femoris(대퇴직근)','#B98A9B'],['art','Artery(동맥)','#E01B24'],['vein','Vein(정맥)','#378ADD'],['nerve','Femoral nerve(대퇴신경)','#E8B400'],['lig','Inguinal ligament(서혜인대)','#5DAE9A']];
+var G={},on={},M={},col={},all=[],SH=[];
+defs.forEach(function(d){var k=d[0];G[k]=new THREE.Group();on[k]=true;M[k]=[];col[k]=new THREE.Color(d[2]);S.add(G[k]);});
+function put(k,g,n,mt){g.name=n;var m=new THREE.Mesh(g,mt);m.userData.k=k;G[k].add(m);M[k].push(mt);all.push(m);}
+function add(k,g,n){put(k,g,n,new THREE.MeshLambertMaterial({color:col[k],side:THREE.FrontSide}));put(k,g,n,new THREE.MeshBasicMaterial({color:col[k],side:THREE.BackSide}));}
+function dbl(k,g,n){put(k,g,n,new THREE.MeshLambertMaterial({color:col[k],side:THREE.DoubleSide}));}
+function reg(k,n,pts,r){SH.push({k:k,n:n,p:pts,r:r});}
+function ball(k,n,q,r,s){var g=new THREE.SphereGeometry(r,28,20);if(s)g.scale(s[0],s[1],s[2]);g.translate(q[0],q[1],q[2]);add(k,g,n);reg(k,n,[V(q)],r);}
+function tube(k,n,p,r){var c=new THREE.CatmullRomCurve3(p.map(V));add(k,new THREE.TubeGeometry(c,48,r,14,false),n);reg(k,n,c.getPoints(240),r);[p[0],p[p.length-1]].forEach(function(q){ball(k,n,q,r);});}
+function loft(k,nm,p){
+var c=new THREE.CatmullRomCurve3(p.map(V)),n=60,m=28,pos=[],ix=[],i,j;
+function rad(t,a){var f=t*(p.length-1),q=Math.min(Math.floor(f),p.length-2),u=f-q;u=u*u*(3-2*u);return p[q][a]*(1-u)+p[q+1][a]*u;}
+for(i=0;i<=n;i++){var t=i/n,o=c.getPoint(t),a=rad(t,3),b=rad(t,4);for(j=0;j<=m;j++){var h=j/m*Math.PI*2;pos.push(o.x+a*Math.cos(h),o.y,o.z+b*Math.sin(h));}}
+for(i=0;i<n;i++)for(j=0;j<m;j++){var x=i*(m+1)+j,y=x+m+1;ix.push(x,x+1,y,x+1,y+1,y);}
+[0,n].forEach(function(e){var o=c.getPoint(e/n),z=pos.length/3;pos.push(o.x,o.y,o.z);for(j=0;j<m;j++){var x=e*(m+1)+j;if(e)ix.push(z,x,x+1);else ix.push(z,x+1,x);}});
+var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();dbl(k,g,nm);
+if(k!=='bone'){var tb={};for(i=0;i<=3000;i++){var w=i/3000,e=c.getPoint(w);tb[Math.round(e.y*50)]=[e.x,e.z,rad(w,3),rad(w,4)];}SH.push({k:k,n:nm,tb:tb});}
+}
+for(var i=0;i<5;i++){var y=12+i*3.5,n='L'+(5-i),g=new THREE.CylinderGeometry(2.2,2.3,2.7,28);g.scale(1.1,1,0.85);g.translate(0,y,-4);add('bone',g,n+' vertebral body(요추체)');
+var b=new THREE.BoxGeometry(8.4,0.9,0.7);b.translate(0,y,-6);add('bone',b,n+' transverse process(횡돌기)');
+var s=new THREE.BoxGeometry(0.7,1.8,3);s.translate(0,y-0.3,-8);add('bone',s,n+' spinous process(극돌기)');}
+loft('bone','Sacrum(천골)',[[0,10.3,-5.3,4.7,1.7],[0,7,-7.2,3.8,1.4],[0,3.5,-8.3,2.4,1],[0,0.5,-7.8,1.1,0.6]]);
+ball('bone','Femoral head(대퇴골두)',[-9,0,0],2.4);
+tube('bone','Femoral neck(대퇴경부)',[[-9,0,0],[-11.5,-1.8,-0.6],[-13.8,-3.4,-1]],1.45);
+ball('bone','Greater trochanter(대전자)',[-15,-2,-1.6],1.8,[0.9,1.25,1]);
+ball('bone','Lesser trochanter(소전자)',[-12.2,-6.6,-1.9],0.95);
+tube('bone','Femoral shaft(대퇴골 간부)',[[-14,-3.4,-1],[-13.6,-8,-0.6],[-12.8,-15,0.2],[-12.2,-20,0.2]],1.4);
+tube('bone','Superior pubic ramus(치골 상지)',[[-7.2,1.4,1.2],[-4.2,0.2,2.9],[-1,-1.6,3.3]],0.8);
+tube('bone','Ischiopubic ramus(좌골치골지)',[[-7.6,-1.8,-2.2],[-7.4,-5.6,-3.2],[-5,-6,-0.6],[-1.2,-3.4,2.7]],0.85);
+tube('bone','Ischium(좌골)',[[-7.6,2.4,-2.6],[-6.9,0,-2],[-7.4,-2.2,-2.3]],1);
+(function(){var g=new THREE.TorusGeometry(2.75,0.55,14,40),p=[],a=Math.PI/2-0.35;g.rotateY(a);g.translate(-8.6,0.2,-0.2);add('bone',g,'Acetabular rim(비구연)');
+for(var i=0;i<120;i++){var h=i/120*Math.PI*2;p.push(V([2.75*Math.cos(h),2.75*Math.sin(h),0]).applyAxisAngle(V([0,1,0]),a).add(V([-8.6,0.2,-0.2])));}reg('bone','Acetabular rim(비구연)',p,0.55);})();
+(function(){
+var bot=new THREE.CatmullRomCurve3([[-10.8,2.6,2.3],[-10.4,3,0],[-9,3,-2.6],[-6.8,4.6,-5.6]].map(V)),top=new THREE.CatmullRomCurve3([[-12.6,8.6,4],[-14.4,12.4,1],[-13.4,14,-3],[-8.6,12.6,-7.6],[-4.6,9,-9]].map(V)),nu=36,nv=14,pos=[],ix=[],pt=[],u,v;
+for(u=0;u<=nu;u++)for(v=0;v<=nv;v++){var t=v/nv,q=bot.getPoint(u/nu).lerp(top.getPoint(u/nu),t);q.x-=Math.sin(t*Math.PI)*0.7;pos.push(q.x,q.y,q.z);pt.push(q);}
+for(u=0;u<nu;u++)for(v=0;v<nv;v++){var x=u*(nv+1)+v,y=x+nv+1;ix.push(x,y,x+1,x+1,y,y+1);}
+var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();dbl('bone',g,'Iliac wing(장골익)');reg('bone','Iliac wing(장골익)',pt,0.5);
+var pts=[];for(u=0;u<=12;u++){var c=top.getPoint(u/12);pts.push([c.x,c.y,c.z]);}
+tube('bone','Iliac crest(장골능)',pts,0.6);
+ball('bone','ASIS(전상장골극)',[-12.6,8.6,4],0.75);
+tube('bone','Anterior border of ilium(장골 전연)',[[-12.6,8.6,4],[-11.8,6.4,3.4],[-11.2,4.4,3],[-10.8,2.6,2.3]],0.55);
+})();
+loft('psoas','Psoas major(대요근)',[[-3.2,26,-4,0.7,0.8],[-4.2,19,-3.6,1.5,1.6],[-5.4,13,-2.2,1.9,1.9],[-7.2,7.5,0.6,1.7,1.6],[-8.9,2.5,3.4,1.3,0.95],[-9.5,0,3.5,1.15,0.8],[-10.8,-3.6,1.5,0.9,0.75],[-12.1,-6.6,-1.2,0.5,0.6]]);
+loft('iliacus','Iliacus(장골근)',[[-12.6,12.4,-0.6,0.5,2.2],[-12,9.8,0.3,1.3,2.8],[-11,6.2,2,1.7,1.9],[-10.3,2.8,4.4,1.9,0.95],[-10.5,0,4.7,1.8,0.8],[-11.6,-3.8,2.6,1.2,0.8],[-12.4,-6.8,-0.8,0.6,0.6]]);
+loft('rf','Rectus femoris(대퇴직근)',[[-11.4,4.4,3.9,0.4,0.4],[-11.8,1,6,1,0.5],[-11.9,-4,6.4,1.6,0.8],[-11.9,-11,5.8,2,1.1],[-11.8,-20,4.4,1.6,1]]);
+tube('art','Abdominal aorta(복부대동맥)',[[0.4,27,-1],[0.3,20,-0.9],[0.1,15.4,-0.8]],0.85);
+tube('art','A',[[0.1,15.4,-0.8],[-2,12.6,-0.7],[-3.6,10.2,-0.3],[-5.3,6.4,1.9],[-6.9,3,4.6],[-7.4,0,5.1],[-8.2,-6,4.8],[-9.3,-14,3.4],[-9.8,-20,1.8]],0.48);
+tube('art','Left common iliac artery(좌총장골동맥)',[[0.1,15.4,-0.8],[2,12.6,-0.7],[3.6,10.2,-0.3]],0.48);
+tube('art','Internal iliac artery(내장골동맥)',[[-3.6,10.2,-0.3],[-4.4,7.5,-2.6],[-4.8,5,-4.4]],0.35);
+tube('art','Deep femoral artery(심부대퇴동맥)',[[-7.8,-3.4,5],[-8.9,-6.5,3.4],[-9.8,-14,1.6]],0.34);
+tube('art','Lateral circumflex femoral artery(외측대퇴회선동맥)',[[-8.6,-5.5,3.9],[-10.6,-5.6,4],[-13,-5.2,3.4]],0.2);
+tube('vein','B',[[-2.6,10.6,-1.6],[-4.2,6.2,1],[-5.7,3,4.1],[-6.2,0,4.7],[-7.1,-6,4.1],[-8.6,-14,2.6]],0.55);
+tube('nerve','Femoral nerve(대퇴신경)',[[-6.3,15.5,-2.8],[-8.2,10.5,-0.4],[-9,6.5,2.8],[-8.7,3,5.3],[-8.5,0,5.6],[-8.9,-3,5.6],[-9.6,-6,5.4]],0.24);
+tube('lig','Inguinal ligament(서혜인대)',[[-12.6,8.6,4],[-10,5.2,6],[-6.6,2.2,6.3],[-2.4,-0.6,4.2]],0.22);
+function nm2(n,y){if(n==='A')return y>10.2?'Common iliac artery(총장골동맥)':y>2.8?'External iliac artery(외장골동맥)':'Femoral artery(대퇴동맥)';if(n==='B')return y>2.6?'External iliac vein(외장골정맥)':'Femoral vein(대퇴정맥)';return n;}
+function nm(h){return nm2(h.object.geometry.name,h.point.y);}
+
+// 바늘
+var ND=new THREE.Group();ND.visible=false;S.add(ND);
+function cyl(r,len,z,c,o){var g=new THREE.CylinderGeometry(r,r,len,16);g.rotateX(Math.PI/2);g.translate(0,0,z);ND.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:c,transparent:!!o,opacity:o||1})));}
+cyl(0.07,10,-5,0x7F77DD);cyl(0.28,1,-10.4,0x534AB7);cyl(0.6,4,-12.8,0xAFA9EC,0.75);cyl(0.12,2.6,-16,0x534AB7);
+var tip=new THREE.Mesh(new THREE.SphereGeometry(0.16,16,12),new THREE.MeshBasicMaterial({color:0x534AB7,depthTest:false,transparent:true}));tip.renderOrder=10;ND.add(tip);
+
+// 탐촉자와 단면
+var UW=4.6,UD=6.5,NX=138,NY=195,PR=new THREE.Group();S.add(PR);
+(function(){var g=new THREE.BoxGeometry(UW,0.02,UD);PR.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x1D9E75,transparent:true,opacity:0.22,depthWrite:false})));
+PR.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x0F6E56})));
+var p=new THREE.BoxGeometry(UW+0.3,0.9,1.2);p.translate(0,0,UD/2+0.6);PR.add(new THREE.Mesh(p,new THREE.MeshLambertMaterial({color:0x5DCAA5,transparent:true,opacity:0.7})));})();
+var px=-8.9,py=0.5,lng=false,fl=1,abb=true,ids=new Int16Array(NX*NY),uq=0;
+var oc=document.createElement('canvas');oc.width=NX;oc.height=NY;var ox=oc.getContext('2d'),im=ox.createImageData(NX,NY),uc=us.getContext('2d');
+var NZ=new Float32Array(65536);(function(){var a=new Float32Array(65536),i;for(i=0;i<65536;i++)a[i]=Math.random();for(i=0;i<65536;i++)NZ[i]=(a[i]+a[(i+1)&65535]+a[(i+2)&65535])/3*0.75+a[(i*7+13)&65535]*0.25;})();
+var PRI={bone:0,art:1,vein:2,nerve:3,lig:4,psoas:5,iliacus:6,rf:7};
+SH.sort(function(a,b){return PRI[a.k]-PRI[b.k];});
+var AB={psoas:'Psoas',iliacus:'Iliacus',rf:'RF',nerve:'FN',lig:'IL'};
+function skin(){return 7.1+Math.max(0,-py-1)*0.25;}
+function drawUS(){uq=0;
+var zs=skin(),items=[],i,j,q;
+SH.forEach(function(s,id){if(!on[s.k])return;if(s.tb){items.push({id:id,tb:s.tb});return;}
+var c=[];s.p.forEach(function(p){var d=lng?p.x-px:p.y-py,r=s.r*s.r-d*d;if(r>0){var a=lng?p.y:p.x;if(Math.abs(a-(lng?py:px))<UW/2+s.r)c.push(a,p.z,r);}});
+if(c.length)items.push({id:id,c:c});});
+var acc={},off=Math.round((lng?px:py)*40)*977;
+for(i=0;i<NX;i++){var u=((i+0.5)/NX-0.5)*UW*fl,A=lng?py-u:px+u,yy=lng?A:py,xx=lng?px:A,bz=-1,key=Math.round(yy*50);
+for(j=0;j<NY;j++){var v=(j+0.5)/NY*UD,z=zs-v,o=j*NX+i,id=-1;
+if(bz<0||j-bz<6){for(q=0;q<items.length&&id<0;q++){var t=items[q];
+if(t.tb){var e=t.tb[key];if(e){var a1=(xx-e[0])/e[2],b1=(z-e[1])/e[3];if(a1*a1+b1*b1<1)id=t.id;}}
+else for(var w=0;w<t.c.length;w+=3){var da=A-t.c[w],dz=z-t.c[w+1];if(da*da+dz*dz<t.c[w+2]){id=t.id;break;}}}}
+if(bz>=0&&id<0)id=ids[o-NX];
+ids[o]=id;var k=id<0?'':SH[id].k,n=NZ[(o*3+off)&65535],B;
+if(k==='bone'&&bz<0)bz=j;
+if(bz>=0){B=j-bz<5?245-(j-bz)*22:6+n*14;}
+else{var str=Math.sin(z*17+Math.sin(A*2.3)*1.2+n*2);
+B=k==='art'?10:k==='vein'?16:k==='nerve'?175:k==='lig'?185:k?62+str*(lng?26:14):(v<0.7?120:98)+str*26;
+B*=0.35+1.25*n;var up=j?ids[o-NX]:id;if(j&&up!==id)B+=k==='art'||k==='vein'||(up>=0&&/art|vein/.test(SH[up].k))?55:85;
+B*=1-0.3*v/UD;}
+if(id>=0){var g=acc[id]=acc[id]||[0,0,0];if(!(k==='bone'&&j-bz>5)){g[0]+=i;g[1]+=j;g[2]++;}}
+B=Math.max(0,Math.min(255,B));q=o*4;im.data[q]=im.data[q+1]=im.data[q+2]=B;im.data[q+3]=255;}}
+ox.putImageData(im,0,0);
+var w0=us.clientWidth||165,h0=us.clientHeight||233;us.width=w0*DPR;us.height=h0*DPR;uc.setTransform(DPR,0,0,DPR,0,0);uc.imageSmoothingEnabled=true;uc.drawImage(oc,0,0,w0,h0);
+function txt(s,x,y,al,c){uc.textAlign=al;uc.lineWidth=3;uc.strokeStyle='rgba(0,0,0,0.8)';uc.strokeText(s,x,y);uc.fillStyle=c||'#fff';uc.fillText(s,x,y);}
+uc.font=(w0>300?14:11)+'px sans-serif';uc.textBaseline='middle';
+for(i=1;i<=6;i++){var ty=i/UD*h0;uc.fillStyle='#fff';uc.fillRect(w0-5,ty,5,1);txt(String(i),w0-8,ty,'right');}
+if(nd){var z0=+$('dp').value,last=null;uc.fillStyle='#fff';
+for(var sg=-2;sg<=z0+0.001;sg+=0.03){var pt=nd.e.clone().addScaledVector(nd.d,sg),d=lng?pt.x-px:pt.y-py;if(Math.abs(d)<0.12){var uu=(lng?py-pt.y:pt.x-px)*fl,X=(uu/UW+0.5)*w0,Y=(zs-pt.z)/UD*h0;uc.fillRect(X-1,Y-1,2.4,2.4);last=[X,Y,sg];}}
+if(last&&z0-last[2]<0.1){uc.strokeStyle='#CECBF6';uc.lineWidth=1.5;uc.beginPath();uc.arc(last[0],last[1],5,0,7);uc.stroke();}}
+if(abb){var bone=null;Object.keys(acc).forEach(function(id){var g=acc[id],s=SH[id];if(!g[2])return;if(s.k==='bone'){var fh=s.n.indexOf('Femoral head')===0&&g[2]>=40;if(!bone||fh||(!bone[4]&&g[2]>bone[2]))bone=[g[0],g[1],g[2],s.n,fh];return;}if(g[2]<40)return;
+var l=AB[s.k]||(s.n==='A'?(py>2.8?'EIA':'FA'):s.n==='B'?(py>2.6?'EIV':'FV'):s.n.indexOf('Deep')===0?'DFA':'LCFA');
+txt(l,Math.max(18,Math.min(w0-26,g[0]/g[2]/NX*w0)),g[1]/g[2]/NY*h0,'center',s.k==='art'?'#F7C1C1':s.k==='vein'?'#B5D4F4':s.k==='nerve'?'#FAC775':'#fff');});
+if(bone)txt(bone[3].indexOf('Femoral head')===0?'FH':'Bone',Math.max(18,Math.min(w0-26,bone[0]/bone[2]/NX*w0)),Math.min(h0-24,bone[1]/bone[2]/NY*h0+14),'center');}
+var e1=lng?'cranial':'lateral',e2=lng?'caudal':'medial';if(fl<0){var tm=e1;e1=e2;e2=tm;}
+txt(e1,4,h0-9,'left');txt(e2,w0-4,h0-9,'right');txt('모의 영상',4,9,'left');}
+function goUS(){if(!uq)uq=requestAnimationFrame(drawUS);}
+function probe(){var a=(py>0.04?'상 ':py<-0.04?'하 ':'')+Math.abs(py).toFixed(1),m=px+9,b=(m>0.04?'내 ':m<-0.04?'외 ':'')+Math.abs(m).toFixed(1);
+$('py').value=-py;$('px').value=px;$('pyo').textContent=a;$('pxo').textContent=b;$('py').setAttribute('aria-valuetext',a+' cm');$('px').setAttribute('aria-valuetext',b+' cm');
+PR.position.set(px,py,skin()-UD/2);PR.rotation.z=lng?Math.PI/2:0;if(sec)R.clippingPlanes=[new THREE.Plane(V([0,1,0]),-py)];goUS();go();}
+
+// 화면
+var th=0,ph=1.5,ds=58,T=V([-7,3,0]),sec=false,W=1,H=1,rq=0,inj=false,pp=null,nd=null,RC=new THREE.Raycaster();
+function draw(){rq=0;
+C.position.set(T.x+ds*Math.sin(ph)*Math.sin(th),T.y+ds*Math.cos(ph),T.z+ds*Math.sin(ph)*Math.cos(th));C.lookAt(T);C.updateMatrixWorld();
+L.position.copy(C.position);PR.visible=!sec;R.render(S,C);
+if(pp){var q=pp.clone().project(C),w=pop.offsetWidth/2+3;pop.style.left=Math.max(w,Math.min(W-w,(q.x+1)/2*W))+'px';pop.style.top=Math.max(76,Math.min(H-4,(1-q.y)/2*H))+'px';}
+pop.style.visibility=pp?'visible':'hidden';}
+function go(){if(!rq)rq=requestAnimationFrame(draw);}
+function size(){W=box.clientWidth||190;H=box.clientHeight||340;R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix();go();goUS();}
+function zoom(f){ds=Math.max(16,Math.min(95,ds*f));go();}
+function lim(){ph=Math.max(0.05,Math.min(3.13,ph));go();}
+function fade(){['psoas','iliacus','rf'].forEach(function(k){M[k].forEach(function(m){m.transparent=!!nd;m.opacity=nd?0.4:1;m.depthWrite=!nd;m.needsUpdate=true;});});}
+function mode(v){inj=v;$('mn').setAttribute('aria-pressed',!v);$('mi').setAttribute('aria-pressed',v);pp=null;
+if(v){if(sec||ds>45)set(2);if(nd)step();else say('3D에서 찌를 곳을 누르세요. 지금 보는 방향 그대로 바늘이 들어갑니다.');}else say('3D나 초음파의 구조물을 누르면 이름이 나옵니다.');go();}
+function place(o,d){
+S.updateMatrixWorld(true);RC.set(o,d);var hs=RC.intersectObjects(all);
+if(!hs.length)return false;
+var f=hs[0].distance-1.5,by={},iv=[],bone=99,bn='';
+hs.forEach(function(h){var k=h.object.userData.k,z=h.distance-f;if(k==='bone'){if(z<bone){bone=z;bn=nm(h);}return;}var u=h.object.geometry.uuid;(by[u]=by[u]||[]).push([z,nm(h),k]);});
+Object.keys(by).forEach(function(u){var a=by[u].filter(function(x,i,r){return !i||x[0]-r[i-1][0]>1e-4;});for(var i=0;i+1<a.length;i+=2)iv.push({a:a[i][0],b:a[i+1][0],n:a[i][1],k:a[i][2]});});
+iv.sort(function(x,y){return x.a-y.a;});
+nd={e:o.clone().addScaledVector(d,f),d:d.clone(),iv:iv,bone:bone,bn:bn};
+ND.quaternion.setFromUnitVectors(V([0,0,1]),nd.d);ND.visible=true;pp=null;fade();return true;}
+function step(v){
+if(!nd){$('dp').value=0;$('do').textContent='0.0 cm';say('먼저 주사 놓기를 누르고 찌를 곳을 고르세요.');return;}
+if(v!==undefined)$('dp').value=v;
+var z=+$('dp').value,hit=false;if(z>=nd.bone){z=Math.max(0,nd.bone);$('dp').value=z;hit=true;}
+$('do').textContent=z.toFixed(1)+' cm';ND.position.copy(nd.e).addScaledVector(nd.d,z);
+var tp=ND.position,cy=Math.max(-5,Math.min(5,tp.y)),cx=Math.max(-13,Math.min(-4,tp.x));
+if(lng){px=cx;if(Math.abs(tp.y-py)>1.9)py=cy;}else{py=cy;if(Math.abs(tp.x-px)>1.9)px=cx;}
+probe();
+var ps=nd.iv.filter(function(x){return x.a<=z;}),cur=ps.filter(function(x){return x.b>z;}),bad=[],path=[];
+ps.forEach(function(x){if(path[path.length-1]!==x.n)path.push(x.n);if((x.k==='art'||x.k==='vein'||x.k==='nerve')&&bad.indexOf(x.n)<0)bad.push(x.n);});
+var t='바늘 끝: '+(hit?nd.bn+'에 닿음':cur.length?cur[cur.length-1].n:'구조물 사이');
+if(path.length)t+=' · 경로: '+path.join(' → ');
+if(bad.length)t='주의, '+bad.join(', ')+' 관통. '+t;
+say(t,bad.length>0);go();}
+function pull(){nd=null;ND.visible=false;fade();$('dp').value=0;$('do').textContent='0.0 cm';go();goUS();}
+function tap(x,y){
+var r=cv.getBoundingClientRect(),p=new THREE.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2);
+C.updateMatrixWorld();S.updateMatrixWorld(true);RC.setFromCamera(p,C);
+var o=RC.ray.origin.clone(),d=RC.ray.direction.clone();
+var h=RC.intersectObjects(all.filter(function(m){return on[m.userData.k];})).filter(function(q){return !sec||q.point.y>=py;})[0];
+if(!inj){if(h){pp=h.point.clone();pop.textContent=nm(h).replace('(','\u200B(');say(nm(h));}else{pp=null;say('구조물을 누르면 이름이 나옵니다.');}go();return;}
+if(sec){say('단면 보기에서는 찌를 수 없습니다. 다른 방향을 고르세요.',true);return;}
+if(!h){say('구조물이 있는 곳을 누르세요.',true);return;}
+if(place(o,d)){th-=0.6;step(1);say('바늘을 놓았습니다. 깊이 막대를 밀어 진행하세요. 초음파는 바늘 끝을 따라갑니다.');}}
+us.onclick=function(e){var r=us.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)/r.width*NX),j=Math.floor((e.clientY-r.top)/r.height*NY);if(i<0||j<0||i>=NX||j>=NY)return;
+var id=ids[j*NX+i],yy=lng?py-((i+0.5)/NX-0.5)*UW*fl:py;say('초음파: '+(id<0?'Subcutaneous·connective tissue(피하·결합조직)':nm2(SH[id].n,yy)));};
+var views=[['앞에서',0,1.5,62,[-7,3,0],0],['가쪽에서',-1.35,1.5,58,[-7,3,0],0],['서혜부 확대',-0.45,1.25,38,[-9,0.5,3.5],0],['가로 단면',0,3.13,28,[-9,0.5,2.6],1]],vb=[];
+views.forEach(function(v,i){var b=document.createElement('button');b.textContent=v[0];b.onclick=function(){set(i);if(v[5])say('탐촉자 높이에서 자른 3D 단면. 화면 위가 앞쪽, 오른쪽이 안쪽');};$('views').appendChild(b);vb.push(b);});
+function set(i){var v=views[i];th=v[1];ph=v[2];ds=v[3];T=V(v[4]);sec=!!v[5];pp=null;R.clippingPlanes=sec?[new THREE.Plane(V([0,1,0]),-py)]:[];vb.forEach(function(b,j){b.setAttribute('aria-pressed',i===j);});go();}
+defs.forEach(function(d){var b=document.createElement('button'),s=document.createElement('span'),t=document.createElement('span');s.className='dot';s.style.background=d[2];t.textContent=d[1].replace('(','\u200B(');t.style.wordBreak='keep-all';b.appendChild(s);b.appendChild(t);b.setAttribute('aria-pressed',true);b.onclick=function(){on[d[0]]=!on[d[0]];G[d[0]].visible=on[d[0]];b.setAttribute('aria-pressed',on[d[0]]);pp=null;go();goUS();};$('tog').appendChild(b);});
+function ori(v){lng=v;$('ut').setAttribute('aria-pressed',!v);$('ul').setAttribute('aria-pressed',v);if(nd)step();else{if(v&&px>-9.2)px=-9.6;probe();}}
+$('ut').onclick=function(){ori(false);};$('ul').onclick=function(){ori(true);};
+$('uf').onclick=function(){fl=-fl;$('uf').setAttribute('aria-pressed',fl<0);goUS();};
+$('ua').onclick=function(){abb=!abb;$('ua').setAttribute('aria-pressed',abb);goUS();};
+$('py').oninput=function(){py=-this.value;probe();};$('px').oninput=function(){px=+this.value;probe();};
+$('mn').onclick=function(){mode(false);};$('mi').onclick=function(){mode(true);};
+$('dp').oninput=function(){step();};
+$('rs').onclick=function(){pull();say('바늘을 뺐습니다.');};
+$('ex').onclick=function(){mode(true);set(2);var o=V([-10.6,-2.6,9.6]),d=V([-9.6,0.7,3.6]).sub(o).normalize();o.addScaledVector(d,-10);if(place(o,d)){th=-0.9;var q=nd.iv.filter(function(x){return x.k==='psoas';})[0];step(q?(q.a+Math.min(0.6,(q.b-q.a)/2)).toFixed(1):3);}};
+
+// 터치·마우스·키보드
+var P={},pd=0,st=null;
+function dist(){var k=Object.keys(P);return k.length<2?0:Math.hypot(P[k[0]][0]-P[k[1]][0],P[k[0]][1]-P[k[1]][1]);}
+cv.addEventListener('pointerdown',function(e){P[e.pointerId]=[e.clientX,e.clientY];try{cv.setPointerCapture(e.pointerId);}catch(x){}st=Object.keys(P).length===1?[e.clientX,e.clientY]:null;pd=dist();});
+cv.addEventListener('pointermove',function(e){var o=P[e.pointerId];if(!o)return;
+if(st){if(Math.hypot(e.clientX-st[0],e.clientY-st[1])<8)return;st=null;P[e.pointerId]=[e.clientX,e.clientY];return;}
+var dx=e.clientX-o[0],dy=e.clientY-o[1];P[e.pointerId]=[e.clientX,e.clientY];
+if(Object.keys(P).length>1){var d=dist();if(pd&&d)zoom(pd/d);pd=d;}else{th-=dx*0.011;ph-=dy*0.011;lim();}});
+cv.addEventListener('pointerup',function(e){delete P[e.pointerId];pd=0;if(st){var s=st;st=null;tap(s[0],s[1]);}});
+cv.addEventListener('pointercancel',function(e){delete P[e.pointerId];pd=0;st=null;});
+cv.addEventListener('wheel',function(e){e.preventDefault();zoom(e.deltaY>0?1.08:0.93);},{passive:false});
+cv.addEventListener('keydown',function(e){var k={ArrowLeft:[-0.12,0],ArrowRight:[0.12,0],ArrowUp:[0,-0.12],ArrowDown:[0,0.12]}[e.key];if(k){e.preventDefault();th+=k[0];ph+=k[1];lim();}});
+$('zi').onclick=function(){zoom(0.85);};$('zo').onclick=function(){zoom(1.18);};
+window.addEventListener('resize',size);
+set(2);size();probe();
+})();
+</script>
+</body>
+</html>
