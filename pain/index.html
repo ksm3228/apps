@@ -36,11 +36,12 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <div id="list"></div>
 </div>
 <script>
-const VER='1.1';
+const VER='1.2';
 // 새 파트는 아래에 한 줄씩 추가 (d: 폴더 이름, n: 이름, s: 설명)
 const PARTS=[
  {d:'psoas-major',n:'Psoas major',s:'대요근 · 3D 해부, 모의 초음파, 주사 경로'},
- {d:'cervical-tfesi',n:'Cervical TFESI',s:'C4·C5·C6 신경근 · 3D 해부, 모의 C-arm 투시, 바늘 경로'}
+ {d:'cervical-tfesi',n:'Cervical TFESI',s:'C4~C8 신경근 · 3D 해부, 모의 C-arm 투시, 바늘 경로'},
+ {d:'tl-tfesi',n:'T1–S1 TFESI',s:'흉추·요추·S1 신경근 · 3D 해부, 모의 C-arm 투시, 바늘 경로'}
 ];
 document.getElementById('ver').textContent='v'+VER;
 document.getElementById('list').innerHTML=PARTS.map(p=>`<a class="part" href="${p.d}/"><img src="${p.d}/icon.png" alt=""><div><b>${p.n}</b><small>${p.s}</small></div><i aria-hidden="true">›</i></a>`).join('');
