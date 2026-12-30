@@ -32,6 +32,18 @@ button:focus-visible,input:focus-visible,canvas:focus-visible,a:focus-visible,su
 .zm{position:absolute;right:6px;bottom:6px;display:flex;gap:6px}
 .zm button{width:44px;height:44px;font-size:22px;line-height:1}
 #pop{position:absolute;transform:translate(-50%,-125%);font-size:12px;line-height:1.35;font-weight:600;padding:4px 8px;border-radius:8px;background:var(--card);border:1px solid var(--sub);width:max-content;max-width:150px;text-align:center;word-break:keep-all;pointer-events:none;visibility:hidden}
+#tags{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tags text{font-size:11px;font-weight:600;fill:var(--text);stroke:var(--card);stroke-width:3px;paint-order:stroke;stroke-linejoin:round;dominant-baseline:central}
+#tags line{stroke:var(--sub);stroke-width:1}
+#tags circle{stroke:var(--text);stroke-width:1}
+#tg{position:absolute;left:6px;bottom:6px;height:44px;padding:0 10px;font-size:13px}
+#tg[aria-pressed=true]{background:var(--abg);color:var(--accent);border-color:var(--accent)}
+.top.wide{grid-template-columns:minmax(0,1fr)}
+.top.wide #box{min-height:460px}
+.top.wide #usw{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0 8px;align-content:start}
+.top.wide #us{grid-row:1/3}
+.top.wide #usw .gr{align-self:start;margin-top:0;grid-template-columns:minmax(0,1fr)}
+@media (min-width:700px){#tags text{font-size:12.5px}}
 #msg{font-size:14px;line-height:1.6;min-height:68px;margin:8px 0 0}
 #msg.bad{color:var(--bad)}
 .gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -56,13 +68,15 @@ details p{padding-bottom:12px}
 <header><a href="../">‹ 통증</a><h1>Psoas major</h1><span id="ver"></span></header>
 <main>
 <div class="gr" style="margin:0 0 10px"><button id="mn" aria-pressed="true">이름 보기</button><button id="mi" aria-pressed="false">주사 놓기</button></div>
-<div class="top">
+<div class="top" id="top">
 <div id="box">
 <canvas id="cv" tabindex="0" role="img" aria-label="오른쪽 골반 3차원 모식도. 화살표 키로 회전"></canvas>
+<svg id="tags" aria-hidden="true"></svg>
 <div id="pop" aria-hidden="true"></div>
+<button id="tg" aria-pressed="false">이름표</button>
 <div class="zm"><button id="zo" aria-label="축소">−</button><button id="zi" aria-label="확대">＋</button></div>
 </div>
-<div>
+<div id="usw">
 <canvas id="us" role="img" aria-label="모의 초음파 화면"></canvas>
 <div class="gr s"><button id="ut" aria-pressed="true">가로</button><button id="ul" aria-pressed="false">세로</button></div>
 <div class="gr s"><button id="uf" aria-pressed="false">좌우 반전</button><button id="ua" aria-pressed="true">약어</button></div>
@@ -81,7 +95,7 @@ details p{padding-bottom:12px}
 <script src="three.min.js"></script>
 <script>
 (function(){
-var VER='1.1';
+var VER='1.2';
 var $=function(i){return document.getElementById(i);},msg=$('msg'),cv=$('cv'),box=$('box'),pop=$('pop'),us=$('us'),R;
 $('ver').textContent='v'+VER;
 function say(t,bad){msg.textContent=t;msg.className=bad?'bad':'';}
@@ -132,7 +146,7 @@ for(u=0;u<nu;u++)for(v=0;v<nv;v++){var x=u*(nv+1)+v,y=x+nv+1;ix.push(x,y,x+1,x+1
 var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();dbl('bone',g,'Iliac wing(장골익)');reg('bone','Iliac wing(장골익)',pt,0.5);
 var pts=[];for(u=0;u<=12;u++){var c=top.getPoint(u/12);pts.push([c.x,c.y,c.z]);}
 tube('bone','Iliac crest(장골능)',pts,0.6);
-ball('bone','ASIS(전상장골극)',[-12.6,8.6,4],0.75);
+ball('bone','Anterior superior iliac spine(전상장골극, ASIS)',[-12.6,8.6,4],0.75);
 tube('bone','Anterior border of ilium(장골 전연)',[[-12.6,8.6,4],[-11.8,6.4,3.4],[-11.2,4.4,3],[-10.8,2.6,2.3]],0.55);
 })();
 loft('psoas','Psoas major(대요근)',[[-3.2,26,-4,0.7,0.8],[-4.2,19,-3.6,1.5,1.6],[-5.4,13,-2.2,1.9,1.9],[-7.2,7.5,0.6,1.7,1.6],[-8.9,2.5,3.4,1.3,0.95],[-9.5,0,3.5,1.15,0.8],[-10.8,-3.6,1.5,0.9,0.75],[-12.1,-6.6,-1.2,0.5,0.6]]);
@@ -214,7 +228,45 @@ function draw(){rq=0;
 C.position.set(T.x+ds*Math.sin(ph)*Math.sin(th),T.y+ds*Math.cos(ph),T.z+ds*Math.sin(ph)*Math.cos(th));C.lookAt(T);C.updateMatrixWorld();
 L.position.copy(C.position);PR.visible=!sec;R.render(S,C);
 if(pp){var q=pp.clone().project(C),w=pop.offsetWidth/2+3;pop.style.left=Math.max(w,Math.min(W-w,(q.x+1)/2*W))+'px';pop.style.top=Math.max(76,Math.min(H-4,(1-q.y)/2*H))+'px';}
-pop.style.visibility=pp?'visible':'hidden';}
+pop.style.visibility=pp?'visible':'hidden';
+if(tagOn){tagDraw();clearTimeout(tagT);tagT=setTimeout(function(){tagPick();tagDraw();},120);}}
+
+// 영어 이름표: 보이는 구조물만 골라 좌우에 정렬
+var tagOn=false,tagT=0,TG={},cur3=[];
+(function(){
+function pt(n,k,p,r){var d=nm2(n,p.y);if(/^Anterior border/.test(d))return;var t=TG[d]=TG[d]||{n:d.split('(')[0],k:k,p:[],r:0};t.p.push(p);if(r)t.r=r;}
+SH.forEach(function(s){if(s.tb)Object.keys(s.tb).forEach(function(y){var e=s.tb[y];pt(s.n,s.k,new THREE.Vector3(e[0],y/50,e[1]));});else s.p.forEach(function(p){pt(s.n,s.k,p,s.p.length===1?s.r:0);});});
+for(var i=0;i<5;i++)pt('L'+(5-i)+' vertebral body(요추체)','bone',V([0,12+i*3.5,-4]));
+[[0,8,-6.6],[0,5,-7.8],[2.5,8.5,-6.4],[-2.5,8.5,-6.4]].forEach(function(q){pt('Sacrum(천골)','bone',V(q));});
+Object.keys(TG).forEach(function(d){TG[d].p.sort(function(a,b){return b.y-a.y;});});
+})();
+function tagPick(){cur3=[];S.updateMatrixWorld(true);
+var ms=all.filter(function(m){return on[m.userData.k];});
+Object.keys(TG).forEach(function(d){var t=TG[d];if(!on[t.k])return;
+if(sec){var b=null,lm=t.p.length===1?Math.max(0.3,t.r*0.9):0.3;t.p.forEach(function(p){var e=Math.abs(p.y-py);if(e<lm&&(!b||e<Math.abs(b.y-py)))b=p;});if(b)cur3.push({n:t.n,k:t.k,p:new THREE.Vector3(b.x,py,b.z)});return;}
+var ok=[],N=Math.min(9,t.p.length);
+for(var i=0;i<N;i++){var p=t.p[N===1?0:Math.round((i+0.5)/N*(t.p.length-1))],q=p.clone().project(C);
+if(Math.abs(q.x)>0.97||Math.abs(q.y)>0.95||q.z>1)continue;
+RC.set(C.position,p.clone().sub(C.position).normalize());var h=RC.intersectObjects(ms)[0];
+if(h&&nm(h)===d)ok.push(h.point);}
+if(ok.length)cur3.push({n:t.n,k:t.k,p:ok[Math.floor((ok.length-1)/2)]});});}
+function tagDraw(){var sv=$('tags');if(!tagOn){sv.innerHTML='';return;}
+var big=window.innerWidth>=700,cw=big?6.7:5.9,lh=big?14:12.5,side=[[],[]],ln='',tx='',dt='';
+cur3.forEach(function(t){var q=t.p.clone().project(C),x=(q.x+1)/2*W,y=(1-q.y)/2*H;if(x<2||x>W-2||y<2||y>H-2)return;
+var L=[t.n];if(t.n.length>16){var m=t.n.length/2,b=-1;for(var i=0;i<t.n.length;i++)if(t.n[i]===' '&&(b<0||Math.abs(i-m)<Math.abs(b-m)))b=i;if(b>0)L=[t.n.slice(0,b),t.n.slice(b+1)];}
+var w=Math.max.apply(null,L.map(function(l){return l.length;}))*cw,R1=x>W/2?1:0,cl=x<w+14,cr=x>W-w-14;
+if(R1&&cr&&!cl&&x<W*0.68)R1=0;else if(!R1&&cl&&!cr&&x>W*0.32)R1=1;
+side[R1].push({k:t.k,L:L,w:w,h:L.length*lh+4,x:x,y:y});});
+side.forEach(function(l,R1){l.sort(function(p,q){return p.y-q.y;});var n=l.length,i;
+for(i=0;i<n;i++)l[i].v=Math.max(l[i].y,i?l[i-1].v+(l[i-1].h+l[i].h)/2:l[i].h/2+2);
+for(i=n-1;i>=0;i--)l[i].v=Math.min(l[i].v,i<n-1?l[i+1].v-(l[i].h+l[i+1].h)/2:H-56-l[i].h/2);
+l.forEach(function(t){var x=R1?W-6:6,e=R1?W-10-t.w:10+t.w;
+if(R1?t.x<e-4:t.x>e+4)ln+='<line x1="'+e.toFixed(1)+'" y1="'+t.v.toFixed(1)+'" x2="'+t.x.toFixed(1)+'" y2="'+t.y.toFixed(1)+'"/>';
+dt+='<circle cx="'+t.x.toFixed(1)+'" cy="'+t.y.toFixed(1)+'" r="3" fill="#'+col[t.k].getHexString()+'"/>';
+t.L.forEach(function(s,i){tx+='<text x="'+x+'" y="'+(t.v+(i-(t.L.length-1)/2)*lh).toFixed(1)+'" text-anchor="'+(R1?'end':'start')+'">'+s+'</text>';});});});
+sv.innerHTML=ln+dt+tx;}
+function tagSet(v){tagOn=v;$('tg').setAttribute('aria-pressed',v);$('top').className='top'+(v&&window.innerWidth<700?' wide':'');clearTimeout(tagT);size();if(v){draw();tagPick();}tagDraw();}
+$('tg').onclick=function(){tagSet(!tagOn);};
 function go(){if(!rq)rq=requestAnimationFrame(draw);}
 function size(){W=box.clientWidth||190;H=box.clientHeight||340;R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix();go();goUS();}
 function zoom(f){ds=Math.max(16,Math.min(95,ds*f));go();}
@@ -284,8 +336,8 @@ cv.addEventListener('pointercancel',function(e){delete P[e.pointerId];pd=0;st=nu
 cv.addEventListener('wheel',function(e){e.preventDefault();zoom(e.deltaY>0?1.08:0.93);},{passive:false});
 cv.addEventListener('keydown',function(e){var k={ArrowLeft:[-0.12,0],ArrowRight:[0.12,0],ArrowUp:[0,-0.12],ArrowDown:[0,0.12]}[e.key];if(k){e.preventDefault();th+=k[0];ph+=k[1];lim();}});
 $('zi').onclick=function(){zoom(0.85);};$('zo').onclick=function(){zoom(1.18);};
-window.addEventListener('resize',size);
-set(2);size();probe();
+window.addEventListener('resize',function(){$('top').className='top'+(tagOn&&window.innerWidth<700?' wide':'');size();});
+set(2);size();probe();if(window.innerWidth>=700)tagSet(true);
 })();
 </script>
 </body>
