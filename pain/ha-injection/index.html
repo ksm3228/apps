@@ -69,6 +69,25 @@ ul{padding:0 0 12px 20px}li{margin-bottom:4px}details a{color:var(--accent)}
 .gr button{word-break:keep-all}
 .warn{background:var(--card);border-left:4px solid var(--bad);padding:10px 12px;font-size:13px;line-height:1.6;margin-top:12px}
 @media (min-width:700px){#views{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* wide */
+@media (min-width:1000px){
+body{padding-top:6px;padding-bottom:12px}
+header,main{max-width:none}
+header{height:44px;margin:0 0 6px;align-items:center}
+.top{position:fixed;left:12px;top:56px;width:calc(100vw - 420px);height:calc(100vh - 68px);grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:10px}
+.top #box{min-height:0;height:100%}
+.top #usw{width:min(calc((100vh - 186px)*46/65),calc((100vw - 420px)*.47))}
+main>*:not(.top){width:372px;margin-left:auto!important;margin-right:0!important}
+main>.gr{margin-top:0!important;margin-bottom:8px!important;gap:6px}
+main>.gr button{min-height:36px;font-size:12.5px;padding:3px 6px}
+#views{grid-template-columns:repeat(3,minmax(0,1fr))}
+main>.tg{grid-template-columns:repeat(2,minmax(0,1fr))}
+main>.tg button{min-height:32px;font-size:12px;gap:6px}
+#msg{margin-top:0;margin-bottom:8px;min-height:68px;font-size:13.5px;line-height:1.55}
+.sl{min-height:34px;margin-top:0!important;margin-bottom:2px}
+main>.sl+.gr{margin-top:6px!important}
+}
+/* end wide */
 </style>
 </head>
 <body>
@@ -129,7 +148,7 @@ ul{padding:0 0 12px 20px}li{margin-bottom:4px}details a{color:var(--accent)}
 <script src="../psoas-major/three.min.js"></script>
 <script>
 (function(){
-var VER='1.0';
+var VER='1.1';
 var $=function(i){return document.getElementById(i);},msg=$('msg'),cv=$('cv'),box=$('box'),pop=$('pop'),us=$('us'),R;
 $('ver').textContent='v'+VER;
 function say(t,bad){msg.textContent=t;msg.className=bad?'bad':'';}
